@@ -22,9 +22,10 @@ h1{font-size:1.1rem; font-weight:600; color:var(--dim); margin:0 0 16px; letter-
 .stats b{color:var(--ink); font-size:1.3rem; font-variant-numeric:tabular-nums}
 .bar{height:6px; background:var(--panel); border-radius:3px; overflow:hidden; margin-bottom:24px}
 .bar i{display:block; height:100%; width:100%; background:var(--acc); transform-origin:left; transition:transform .1s linear}
-.stage{background:var(--panel); border-radius:12px; padding:40px 24px; text-align:center; min-height:220px;
+.stage{background:var(--panel); border-radius:12px; padding:40px 24px; text-align:center; min-height:240px;
   display:flex; flex-direction:column; justify-content:center; gap:14px}
 .jp{font-size:clamp(1.6rem,6vw,2.6rem); font-weight:700}
+.yomi{color:var(--dim); font-size:1rem; min-height:1.4em}
 .romaji{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:clamp(1.1rem,4vw,1.7rem); letter-spacing:.08em; word-break:break-all}
 .romaji .done{color:var(--ok)}
 .romaji .todo{color:var(--dim)}
@@ -38,7 +39,7 @@ button{
 button:focus-visible{outline:3px solid var(--ink); outline-offset:2px}
 .result p{margin:4px 0; color:var(--dim)}
 .result .big{font-size:2.4rem; color:var(--ink); font-weight:700; margin:8px 0}
-.hint{margin-top:16px; color:var(--dim); font-size:.85rem; text-align:center}
+.hint{margin-top:16px; color:var(--dim); font-size:.85rem; text-align:center; line-height:1.6}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -59,6 +60,7 @@ button:focus-visible{outline:3px solid var(--ink); outline-offset:2px}
     </div>
     <div id="play" hidden>
       <div class="jp" id="jp"></div>
+      <div class="yomi" id="yomi"></div>
       <div class="romaji" id="romaji"></div>
     </div>
     <div class="result" id="result" hidden>
@@ -69,44 +71,152 @@ button:focus-visible{outline:3px solid var(--ink); outline-offset:2px}
       <button id="retryBtn">もう一度（Enter）</button>
     </div>
   </section>
-  <p class="hint">キーボードで表示されたローマ字を打ってください</p>
+  <p class="hint">訓令式（si, tu など）もヘボン式（shi, tsu など）もOK<br>最後の「ん」は n を2回（nn）</p>
 </main>
 
 <script>
-// ===== 出題リスト（[表示, ローマ字]）。自由に追加できます =====
+// ===== 出題リスト：[表示, よみ（ひらがな）] 自由に追加できます =====
 const WORDS = [
-  ["さくら","sakura"],["ねこ","neko"],["いぬ","inu"],["やま","yama"],
-  ["うみ","umi"],["そら","sora"],["たいよう","taiyou"],["つき","tsuki"],
-  ["おにぎり","onigiri"],["ラーメン","ra-men"],["すし","sushi"],["てんぷら","tenpura"],
-  ["がっこう","gakkou"],["せんせい","sensei"],["ともだち","tomodachi"],["でんしゃ","densha"],
-  ["ひこうき","hikouki"],["じてんしゃ","jitensha"],["ゆうやけ","yuuyake"],["ほし","hoshi"],
-  ["ありがとう","arigatou"],["おはよう","ohayou"],["こんにちは","konnichiha"],["さようなら","sayounara"],
-  ["たいぴんぐ","taipingu"],["ぷろぐらむ","puroguramu"],["こんぴゅーた","konpyu-ta"],["きーぼーど","ki-bo-do"]
+  // 動物
+  ["ねこ","ねこ"],["いぬ","いぬ"],["うさぎ","うさぎ"],["きつね","きつね"],["たぬき","たぬき"],
+  ["くま","くま"],["さる","さる"],["ぞう","ぞう"],["きりん","きりん"],["パンダ","ぱんだ"],
+  ["ライオン","らいおん"],["いるか","いるか"],["くじら","くじら"],["ペンギン","ぺんぎん"],
+  ["ふくろう","ふくろう"],["すずめ","すずめ"],["からす","からす"],["かめ","かめ"],
+  ["かえる","かえる"],["へび","へび"],["とら","とら"],["うま","うま"],["うし","うし"],["にわとり","にわとり"],
+  // 食べ物
+  ["おにぎり","おにぎり"],["ラーメン","らーめん"],["すし","すし"],["てんぷら","てんぷら"],
+  ["うどん","うどん"],["そば","そば"],["カレー","かれー"],["みそしる","みそしる"],["たまご","たまご"],
+  ["やきそば","やきそば"],["おこのみやき","おこのみやき"],["たこやき","たこやき"],["ぎゅうにゅう","ぎゅうにゅう"],
+  ["みかん","みかん"],["りんご","りんご"],["ぶどう","ぶどう"],["すいか","すいか"],["いちご","いちご"],
+  ["もも","もも"],["メロン","めろん"],["バナナ","ばなな"],["レモン","れもん"],["チョコレート","ちょこれーと"],
+  ["パン","ぱん"],["なっとう","なっとう"],["せんべい","せんべい"],["だいふく","だいふく"],["どらやき","どらやき"],
+  ["アイスクリーム","あいすくりーむ"],["プリン","ぷりん"],["ホットケーキ","ほっとけーき"],
+  ["ハンバーグ","はんばーぐ"],["ぎょうざ","ぎょうざ"],["からあげ","からあげ"],["フライドポテト","ふらいどぽてと"],
+  ["サラダ","さらだ"],["じゃがいも","じゃがいも"],["にんじん","にんじん"],["たまねぎ","たまねぎ"],
+  ["キャベツ","きゃべつ"],["トマト","とまと"],["きゅうり","きゅうり"],
+  // 自然
+  ["山","やま"],["海","うみ"],["川","かわ"],["空","そら"],["星","ほし"],["月","つき"],["太陽","たいよう"],
+  ["雲","くも"],["雨","あめ"],["雪","ゆき"],["風","かぜ"],["かみなり","かみなり"],["虹","にじ"],
+  ["森","もり"],["桜","さくら"],["ひまわり","ひまわり"],["こもれび","こもれび"],["夕焼け","ゆうやけ"],
+  ["朝焼け","あさやけ"],["花火","はなび"],["台風","たいふう"],
+  // 学校・日常
+  ["学校","がっこう"],["先生","せんせい"],["友達","ともだち"],["教室","きょうしつ"],["勉強","べんきょう"],
+  ["宿題","しゅくだい"],["授業","じゅぎょう"],["給食","きゅうしょく"],["放課後","ほうかご"],
+  ["えんぴつ","えんぴつ"],["けしごむ","けしごむ"],["かばん","かばん"],["自転車","じてんしゃ"],
+  ["電車","でんしゃ"],["飛行機","ひこうき"],["新幹線","しんかんせん"],["駅","えき"],["車","くるま"],
+  ["電話","でんわ"],["テレビ","てれび"],["パソコン","ぱそこん"],["インターネット","いんたーねっと"],
+  ["ゲーム","げーむ"],["音楽","おんがく"],["映画","えいが"],["漫画","まんが"],["旅行","りょこう"],
+  ["温泉","おんせん"],["布団","ふとん"],["お風呂","おふろ"],["シャワー","しゃわー"],
+  // あいさつ
+  ["ありがとう","ありがとう"],["おはよう","おはよう"],["こんにちは","こんにちは"],["こんばんは","こんばんは"],
+  ["さようなら","さようなら"],["おやすみ","おやすみ"],["いただきます","いただきます"],
+  ["ごちそうさま","ごちそうさま"],["ただいま","ただいま"],["おかえり","おかえり"],
+  ["すみません","すみません"],["おめでとう","おめでとう"],["よろしく","よろしく"],["がんばれ","がんばれ"]
 ];
 const TIME_LIMIT = 60;
 
+// ===== かな → ローマ字（複数の打ち方）=====
+const K = {};
+("あ a|い i|う u|え e|お o|か ka|き ki|く ku|け ke|こ ko|さ sa|す su|せ se|そ so|た ta|て te|と to|" +
+ "な na|に ni|ぬ nu|ね ne|の no|は ha|ひ hi|へ he|ほ ho|ま ma|み mi|む mu|め me|も mo|や ya|ゆ yu|よ yo|" +
+ "ら ra|り ri|る ru|れ re|ろ ro|わ wa|を wo|が ga|ぎ gi|ぐ gu|げ ge|ご go|ざ za|ず zu|ぜ ze|ぞ zo|" +
+ "だ da|で de|ど do|ば ba|び bi|ぶ bu|べ be|ぼ bo|ぱ pa|ぴ pi|ぷ pu|ぺ pe|ぽ po").split("|")
+  .forEach(s => { const [k, r] = s.split(" "); K[k] = [r]; });
+// ヘボン式・訓令式の両方を受け付けるもの（先頭が画面に表示される打ち方）
+K["し"]=["shi","si"]; K["ち"]=["chi","ti"]; K["つ"]=["tsu","tu"]; K["ふ"]=["fu","hu"];
+K["じ"]=["ji","zi"]; K["ぢ"]=["di"]; K["づ"]=["du"]; K["ー"]=["-"];
+// 拗音（きゃ、しゅ、ちょ など）
+const Y = {"き":["ky"],"し":["sh","sy"],"ち":["ch","ty","cy"],"に":["ny"],"ひ":["hy"],"み":["my"],
+  "り":["ry"],"ぎ":["gy"],"じ":["j","zy","jy"],"び":["by"],"ぴ":["py"]};
+for (const k in Y) {
+  ["ゃ","ゅ","ょ"].forEach((s, i) => { K[k + s] = Y[k].map(p => p + "auo"[i]); });
+}
+K["ふぁ"]=["fa"]; K["ふぃ"]=["fi"]; K["ふぇ"]=["fe"]; K["ふぉ"]=["fo"];
+K["てぃ"]=["thi"]; K["でぃ"]=["dhi"]; K["うぃ"]=["wi"]; K["うぇ"]=["we"];
+
+// よみ → トークン列（各トークンは打てるパターンの配列）
+function tokenize(yomi) {
+  const raw = [];
+  for (let i = 0; i < yomi.length; i++) {
+    const c = yomi[i], two = c + (yomi[i + 1] || "");
+    if (K[two]) { raw.push({pats: K[two]}); i++; }
+    else if (c === "っ") raw.push({sok: true});
+    else if (c === "ん") raw.push({nn: true});
+    else if (K[c]) raw.push({pats: K[c]});
+    else return null; // 未対応の文字
+  }
+  const out = [];
+  for (let i = 0; i < raw.length; i++) {
+    const t = raw[i], next = raw[i + 1];
+    if (t.sok) {
+      if (next && next.pats && next.pats.every(p => !/^[aiueo-]/.test(p))) {
+        out.push({pats: next.pats.map(p => p[0] + p)}); i++;
+      } else out.push({pats: ["xtu", "ltu"]});
+    } else if (t.nn) {
+      // 最後・母音/な行/や行の前は必ず nn。それ以外の子音の前は n でも nn でもOK
+      let needNN = !next || next.nn ||
+        (next.pats && next.pats.some(p => /^[aiueoyn]/.test(p)));
+      out.push({pats: needNN ? ["nn"] : ["n", "nn"]});
+    } else out.push({pats: t.pats});
+  }
+  return out;
+}
+
+const LIST = WORDS.map(w => ({disp: w[0], yomi: w[1], tokens: tokenize(w[1])}))
+  .filter(w => { if (!w.tokens) console.warn("未対応のよみ:", w.yomi); return !!w.tokens; });
+
 const $ = id => document.getElementById(id);
 const el = {time:$("time"),score:$("score"),miss:$("miss"),bar:$("bar"),stage:$("stage"),
-  start:$("start"),play:$("play"),result:$("result"),jp:$("jp"),romaji:$("romaji"),
+  start:$("start"),play:$("play"),result:$("result"),jp:$("jp"),yomi:$("yomi"),romaji:$("romaji"),
   rScore:$("rScore"),rAcc:$("rAcc"),rKps:$("rKps"),rBest:$("rBest")};
 
 let state = "ready"; // ready / playing / result
-let word, pos, score, miss, hit, left, timer, startedAt;
+let cur, tokens, ti, buf, typed, score, miss, hit, left, timer;
 
 function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function safeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
 function nextWord(){
-  let w; do { w = WORDS[Math.floor(Math.random()*WORDS.length)]; } while (w === word);
-  word = w; pos = 0; render();
+  let w; do { w = LIST[Math.floor(Math.random()*LIST.length)]; } while (w === cur && LIST.length > 1);
+  cur = w; tokens = w.tokens; ti = 0; buf = ""; typed = "";
+  el.jp.textContent = w.disp;
+  el.yomi.textContent = (w.disp === w.yomi) ? "" : w.yomi;
+  render();
 }
 function render(){
-  el.jp.textContent = word[0];
-  const r = word[1];
-  el.romaji.innerHTML = '<span class="done">'+r.slice(0,pos)+'</span><span class="todo">'+r.slice(pos)+'</span>';
+  let rest = "";
+  if (ti < tokens.length) {
+    const c = tokens[ti].pats.filter(p => p.startsWith(buf));
+    const exact = c.find(p => p === buf);
+    rest = exact !== undefined ? "" : c[0].slice(buf.length);
+    for (let j = ti + 1; j < tokens.length; j++) rest += tokens[j].pats[0];
+  }
+  el.romaji.innerHTML = '<span class="done">' + typed + '</span><span class="todo">' + rest + '</span>';
 }
+function advance(){ ti++; buf = ""; }
+
+// 1文字入力。受け付けたら true
+function press(ch){
+  if (ti >= tokens.length) return false;
+  const tok = tokens[ti], nb = buf + ch;
+  const c = tok.pats.filter(p => p.startsWith(nb));
+  if (c.length) {
+    buf = nb; typed += ch;
+    const complete = c.some(p => p === buf);
+    const longer = tok.pats.some(p => p.length > buf.length && p.startsWith(buf));
+    if (complete && !longer) advance();
+    return true;
+  }
+  // 「n」で止まっている「ん」は、次の文字を次のトークンとして扱う
+  if (buf && tok.pats.includes(buf)) {
+    advance();
+    return press(ch);
+  }
+  return false;
+}
+
 function begin(){
-  state = "playing"; score = 0; miss = 0; hit = 0; left = TIME_LIMIT; startedAt = Date.now();
+  state = "playing"; score = 0; miss = 0; hit = 0; left = TIME_LIMIT;
   el.start.hidden = true; el.result.hidden = true; el.play.hidden = false;
   update(); nextWord();
   timer = setInterval(()=>{ left--; update(); if(left<=0) finish(); }, 1000);
@@ -119,7 +229,7 @@ function finish(){
   clearInterval(timer); state = "result";
   const total = hit + miss;
   const acc = total ? Math.round(hit/total*100) : 0;
-  const kps = (hit/ (TIME_LIMIT - Math.max(left,0)) || 0).toFixed(1);
+  const kps = (hit / TIME_LIMIT).toFixed(1);
   const best = Math.max(score, Number(safeGet("typing-best")) || 0);
   safeSet("typing-best", best);
   el.rScore.textContent = score; el.rAcc.textContent = acc; el.rKps.textContent = kps; el.rBest.textContent = best;
@@ -133,11 +243,12 @@ document.addEventListener("keydown", e=>{
     if (e.key === "Enter") begin();
     return;
   }
-  if (e.key.length !== 1) return;
+  const k = e.key.toLowerCase();
+  if (k.length !== 1) return;
   e.preventDefault();
-  if (e.key.toLowerCase() === word[1][pos]) {
-    pos++; hit++; score++;
-    if (pos === word[1].length) { score += word[1].length; nextWord(); } else render();
+  if (press(k)) {
+    hit++; score++;
+    if (ti >= tokens.length) { score += typed.length; nextWord(); } else render();
   } else {
     miss++;
     el.stage.classList.remove("miss"); void el.stage.offsetWidth; el.stage.classList.add("miss");
