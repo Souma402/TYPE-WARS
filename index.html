@@ -30,6 +30,7 @@ body{
   display:flex; flex-direction:column; gap:clamp(16px,3vh,32px);
   padding:clamp(20px,5vh,56px) clamp(18px,5vw,64px);
 }
+.screen.wide{max-width:1280px}
 
 /* ---------- ボタン ---------- */
 .btn{
@@ -42,7 +43,7 @@ body{
 .btn:active{transform:translateY(0)}
 .btn.sub{background:transparent; color:var(--tx); border-color:var(--line)}
 .btn.sub:hover{background:rgba(255,255,255,.06); box-shadow:none}
-.btn:focus-visible,.slab:focus-visible{outline:2px solid var(--acc); outline-offset:4px}
+.btn:focus-visible,.slab:focus-visible,.chip:focus-visible,.fmt:focus-visible{outline:2px solid var(--acc); outline-offset:4px}
 
 /* ---------- メニュー ---------- */
 #menu{justify-content:center; gap:clamp(28px,7vh,72px)}
@@ -63,6 +64,8 @@ body{
 }
 .slab:not(:disabled):hover{transform:translateY(-6px); border-color:rgba(154,208,255,.6)}
 .slab.main{background:linear-gradient(160deg, rgba(154,208,255,.18), rgba(154,208,255,.04)); border-color:rgba(154,208,255,.4)}
+.slab.warm{background:linear-gradient(160deg, rgba(255,183,154,.18), rgba(255,183,154,.04)); border-color:rgba(255,183,154,.4)}
+.slab.warm:not(:disabled):hover{border-color:rgba(255,183,154,.8)}
 .slab::after{
   content:attr(data-deco); position:absolute; right:.06em; bottom:-.12em;
   font-family:var(--disp); font-weight:800; font-size:clamp(5rem,min(14vw,24vh),9rem); line-height:1;
@@ -82,6 +85,7 @@ body{
 .hud .m:nth-child(3){text-align:right}
 .hud .m span{display:block; color:var(--dim); font-weight:700; font-size:clamp(.7rem,1.5vh,.85rem); letter-spacing:.1em}
 .hud .m b{font-family:var(--disp); font-weight:600; font-size:clamp(1.2rem,3.2vh,1.9rem); line-height:1.2; font-variant-numeric:tabular-nums}
+.hud .m b.txt{font-family:var(--body); font-weight:900; font-size:clamp(.9rem,2.2vh,1.2rem); letter-spacing:.02em}
 .hud.low .time b{color:var(--acc2)}
 .bar{height:4px; background:var(--line); border-radius:99px; overflow:hidden}
 .bar i{display:block; height:100%; width:100%; background:var(--acc); transform-origin:left; transition:transform .1s linear, background .3s}
@@ -113,15 +117,83 @@ body{
 .sum b{display:block; margin-top:.3em; color:var(--tx); font-family:var(--disp); font-weight:600; font-size:1.7em}
 .hint{margin:0; text-align:center; color:var(--dim); font-size:clamp(.72rem,1.5vh,.88rem); line-height:1.6; min-height:1.2em}
 
+/* ---------- CPU設定 ---------- */
+.group{display:flex; flex-direction:column; align-items:center; gap:clamp(8px,1.4vh,14px); width:100%}
+.chips{display:flex; gap:clamp(8px,1.4vw,14px); justify-content:center; flex-wrap:wrap}
+.chip{
+  font:inherit; font-weight:800; font-size:clamp(.9rem,2vh,1.1rem); color:var(--tx); cursor:pointer;
+  padding:.6em 1.4em; border-radius:99px; border:1px solid var(--line); background:transparent;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.chip:hover{border-color:rgba(255,255,255,.3)}
+.chip.on{background:var(--acc2); color:#0d1018; border-color:transparent}
+.lvinfo{color:var(--dim); font-size:clamp(.78rem,1.6vh,.95rem); min-height:1.4em}
+.lvinfo b{color:var(--acc2); font-weight:900}
+.fmts{display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,1.6vw,18px); width:100%; max-width:760px}
+.fmt{
+  text-align:left; font:inherit; color:var(--tx); cursor:pointer;
+  display:flex; flex-direction:column; gap:.4em; padding:clamp(12px,2vh,20px) clamp(14px,2vw,24px);
+  border-radius:20px; border:1px solid var(--line); background:rgba(255,255,255,.03);
+  transition:border-color .15s, background .15s;
+}
+.fmt b{font-weight:900; font-size:clamp(.95rem,2.2vh,1.15rem)}
+.fmt span{color:var(--dim); font-size:clamp(.72rem,1.5vh,.88rem); line-height:1.5}
+.fmt:hover{border-color:rgba(255,255,255,.3)}
+.fmt.on{border-color:var(--acc); background:rgba(154,208,255,.12)}
+
+/* ---------- 対戦画面（左：自分／右：CPU） ---------- */
+.duel{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,2vw,24px)}
+.side{
+  min-height:0; min-width:0; overflow:hidden; display:flex; flex-direction:column;
+  gap:clamp(8px,2vh,18px); padding:clamp(14px,3vh,32px) clamp(12px,2vw,28px);
+  background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:24px;
+}
+.side.me{border-color:rgba(154,208,255,.35)}
+.side.cpu{border-color:rgba(255,183,154,.35)}
+.who{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.who .name{font-weight:900; font-size:clamp(.9rem,2vh,1.15rem)}
+.who .tag{font-family:var(--disp); font-weight:600; font-size:clamp(1rem,2.6vh,1.5rem); font-variant-numeric:tabular-nums}
+.me .tag{color:var(--acc)}
+.cpu .tag{color:var(--acc2)}
+.meter{height:8px; border-radius:99px; background:var(--line); overflow:hidden}
+.meter i{display:block; height:100%; width:100%; transform-origin:left; transition:transform .15s}
+.me .meter i{background:var(--acc)}
+.cpu .meter i{background:var(--acc2)}
+.duel.score .meter{display:none}
+.field{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(6px,1.6vh,16px); text-align:center}
+.field .jp{font-size:clamp(1.3rem,min(3.4vw,6vh),3rem)}
+.field .yomi{font-size:clamp(.7rem,min(1.4vw,2.2vh),1rem)}
+.field .romaji{font-size:clamp(.9rem,min(2vw,3.6vh),1.7rem)}
+.cpu .romaji .done{color:var(--acc2)}
+.foot{display:flex; justify-content:space-between; color:var(--dim); font-weight:700; font-size:clamp(.72rem,1.5vh,.88rem)}
+.foot b{color:var(--tx); font-family:var(--disp); font-weight:600}
+.side.miss{animation:shake .15s}
+.side.hurt{animation:hurt .35s}
+@keyframes hurt{0%{background:rgba(255,90,90,.28)}100%{background:rgba(255,255,255,.035)}}
+
+/* ---------- 対戦結果 ---------- */
+.verdict{font-family:var(--disp); font-weight:800; font-size:clamp(2.2rem,min(9vw,12vh),4.6rem); line-height:1}
+.verdict.win{color:var(--acc)}
+.verdict.lose{color:var(--acc2)}
+.verdict.draw{color:var(--tx)}
+.vs{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:clamp(12px,3vw,40px); width:100%; max-width:720px}
+.vs .p span{display:block; color:var(--dim); font-weight:700; font-size:clamp(.75rem,1.6vh,.9rem)}
+.vs .p b{display:block; margin:.15em 0; font-family:var(--disp); font-weight:600; font-size:clamp(1.3rem,4vh,2.2rem)}
+.vs .p small{color:var(--dim); font-size:clamp(.72rem,1.5vh,.88rem)}
+.vs .mid{font-family:var(--disp); font-weight:800; color:var(--dim); font-size:clamp(.9rem,2vh,1.2rem)}
+
 @media (max-width:760px){
   .slabs{grid-template-columns:1fr}
   .slab{min-height:clamp(84px,17vh,130px); padding:16px 20px}
   .slab::after{font-size:5rem}
   #menu{gap:clamp(18px,4vh,36px)}
+  .fmts{grid-template-columns:1fr}
+  .side{padding:12px 10px; border-radius:18px}
 }
 @media (prefers-reduced-motion:reduce){
   .count{animation:none} .stage.miss{animation:none; border-color:var(--ng)}
-  .slab,.btn{transition:none}
+  .side.miss{animation:none; border-color:var(--ng)} .side.hurt{animation:none}
+  .slab,.btn,.meter i{transition:none}
 }
 </style>
 </head>
@@ -137,9 +209,8 @@ body{
     <button class="slab main" id="goAttack" data-deco="打">
       <span class="t">スコアアタック</span><span class="d">60秒で最高スコアを狙う</span>
     </button>
-    <button class="slab" disabled data-deco="VS">
-      <span class="badge">準備中</span>
-      <span class="t">CPU対戦</span><span class="d">コンピューターと勝負</span>
+    <button class="slab warm" id="goCpu" data-deco="VS">
+      <span class="t">CPU対戦</span><span class="d">レベルを選んでコンピューターと勝負</span>
     </button>
     <button class="slab" disabled data-deco="NET">
       <span class="badge">準備中</span>
@@ -192,11 +263,94 @@ body{
   <p class="hint" id="hint"></p>
 </section>
 
+<!-- CPU対戦画面 -->
+<section id="cpu" class="screen wide" hidden>
+  <div class="hud" id="chud" hidden>
+    <div class="m"><span>対戦形式</span><b class="txt" id="cFmt"></b></div>
+    <div class="m time"><span>残り時間</span><b id="cTime">60</b></div>
+    <div class="m"><span>対戦相手</span><b class="txt" id="cOpp"></b></div>
+  </div>
+  <div class="bar" id="cBarWrap" hidden><i id="cBar"></i></div>
+
+  <div class="stage" id="cstage">
+    <!-- 設定 -->
+    <div class="pane" id="cready">
+      <div class="title">CPU対戦</div>
+      <div class="group">
+        <div class="lead">CPUのレベル</div>
+        <div class="chips" id="lvChips">
+          <button class="chip" data-lv="1">Lv.1</button>
+          <button class="chip" data-lv="2">Lv.2</button>
+          <button class="chip" data-lv="3">Lv.3</button>
+          <button class="chip" data-lv="4">Lv.4</button>
+          <button class="chip" data-lv="5">Lv.5</button>
+        </div>
+        <div class="lvinfo" id="lvInfo"></div>
+      </div>
+      <div class="group">
+        <div class="lead">対戦形式</div>
+        <div class="fmts">
+          <button class="fmt" data-fmt="score"><b>スコアアタック形式</b><span>60秒で多く点を取った方が勝ち</span></button>
+          <button class="fmt" data-fmt="battle"><b>バトル形式</b><span>打ち切った単語で相手にダメージ、ミスは自分にダメージ。体力が0で負け（制限90秒）</span></button>
+        </div>
+      </div>
+      <div class="btns">
+        <button class="btn" id="cStartBtn">スタート（Enter）</button>
+        <button class="btn sub" id="cBackBtn">メニューへ（Esc）</button>
+      </div>
+    </div>
+    <!-- カウントダウン -->
+    <div class="pane" id="ccount" hidden>
+      <div class="count" id="ccountNum">3</div>
+    </div>
+    <!-- 結果 -->
+    <div class="pane" id="cresult" hidden>
+      <div class="verdict" id="cVerdict">WIN</div>
+      <div class="lead" id="cResSub"></div>
+      <div class="vs">
+        <div class="p"><span>あなた</span><b id="rpMain">0</b><small id="rpSub"></small></div>
+        <div class="mid">VS</div>
+        <div class="p"><span id="rcName">CPU</span><b id="rcMain">0</b><small id="rcSub"></small></div>
+      </div>
+      <div class="btns">
+        <button class="btn" id="cRetryBtn">もう一度（Enter）</button>
+        <button class="btn sub" id="cSetupBtn">設定へ（Esc）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 対戦中：左が自分、右がCPU -->
+  <div class="duel score" id="duel" hidden>
+    <div class="side me" id="pSide">
+      <div class="who"><span class="name">あなた</span><span class="tag" id="pTag">0 点</span></div>
+      <div class="meter"><i id="pMeter"></i></div>
+      <div class="field">
+        <div class="jp" id="pJp"></div>
+        <div class="yomi" id="pYomi"></div>
+        <div class="romaji" id="pRomaji"></div>
+      </div>
+      <div class="foot"><span>ミス <b id="pMiss">0</b></span><span id="pExtra"></span></div>
+    </div>
+    <div class="side cpu" id="cSide">
+      <div class="who"><span class="name" id="cName">CPU</span><span class="tag" id="cTag">0 点</span></div>
+      <div class="meter"><i id="cMeter"></i></div>
+      <div class="field">
+        <div class="jp" id="cJp"></div>
+        <div class="yomi" id="cYomi"></div>
+        <div class="romaji" id="cRomaji"></div>
+      </div>
+      <div class="foot"><span>ミス <b id="cMiss">0</b></span><span id="cExtra"></span></div>
+    </div>
+  </div>
+  <p class="hint" id="chint"></p>
+</section>
+
 <script>
 // ===== 出題リスト =====
 // 半角スペースで区切って書きます。
 //   ひらがなだけの語 … そのまま書く（例：ねこ）
 //   漢字・カタカナの語 … 表示:よみ（例：山:やま  パンダ:ぱんだ）
+//   伸ばし棒は、よみの中で - を使う（例：ケーキ:け-き）
 const WORDS_TEXT = `
 ねこ いぬ うさぎ きつね たぬき くま さる 象:ぞう きりん パンダ:ぱんだ ライオン:らいおん いるか くじら
 ペンギン:ぺんぎん ふくろう すずめ からす かめ かえる へび とら うま うし にわとり ひつじ やぎ ぶた りす
@@ -306,7 +460,25 @@ const WORDS = WORDS_TEXT.split(/\s+/).filter(Boolean).map(s => {
   const i = s.indexOf(":");
   return i < 0 ? [s, s] : [s.slice(0, i), s.slice(i + 1)];
 });
-const TIME_LIMIT = 60;
+
+// ===== ゲーム設定（数字を変えると調整できます）=====
+const TIME_LIMIT = 60;          // スコアアタックの制限時間（秒）
+const BATTLE_HP = 150;          // バトル形式の体力
+const BATTLE_TIME = 90;         // バトル形式の制限時間（秒）
+const MISS_DAMAGE = 2;          // バトル形式：ミスしたときに自分が受けるダメージ
+const WORD_BONUS = 2;           // バトル形式：単語を打ち切ったときのダメージ = 文字数 + この値
+// CPUのレベル：kps=1秒あたりの打鍵数 / miss=ミス率 / pause=単語の切れ目の間（ミリ秒）
+const LV = {
+  1:{name:"初心者",   kps:1.8, miss:0.14,  pause:700},
+  2:{name:"やさしい", kps:2.8, miss:0.09,  pause:500},
+  3:{name:"ふつう",   kps:4.0, miss:0.06,  pause:350},
+  4:{name:"つよい",   kps:5.4, miss:0.035, pause:220},
+  5:{name:"達人",     kps:7.0, miss:0.015, pause:120}
+};
+const FMT = {
+  score:{name:"スコアアタック形式", time:TIME_LIMIT},
+  battle:{name:"バトル形式", time:BATTLE_TIME}
+};
 
 // ===== かな → ローマ字（複数の打ち方）=====
 const K = {};
@@ -360,95 +532,143 @@ const LIST = WORDS.map(w => ({disp: w[0], yomi: w[1], tokens: tokenize(w[1])}))
     seen.add(w.disp); return true;
   });
 
+// ===== 1人分のタイピング状態（自分・CPUで共通）=====
+class Typer {
+  set(w){ this.w = w; this.tokens = w.tokens; this.ti = 0; this.buf = ""; this.typed = ""; }
+  get done(){ return this.ti >= this.tokens.length; }
+  press(ch){
+    if (this.done) return false;
+    const tok = this.tokens[this.ti], nb = this.buf + ch;
+    const c = tok.pats.filter(p => p.startsWith(nb));
+    if (c.length) {
+      this.buf = nb; this.typed += ch;
+      const complete = c.some(p => p === this.buf);
+      const longer = tok.pats.some(p => p.length > this.buf.length && p.startsWith(this.buf));
+      if (complete && !longer) { this.ti++; this.buf = ""; }
+      return true;
+    }
+    if (this.buf && tok.pats.includes(this.buf)) { this.ti++; this.buf = ""; return this.press(ch); }
+    return false;
+  }
+  // CPUが次に打つ文字
+  nextChar(){
+    if (this.done) return null;
+    const tok = this.tokens[this.ti];
+    const p = tok.pats.find(p => p.startsWith(this.buf) && p.length > this.buf.length);
+    if (p) return p[this.buf.length];
+    this.ti++; this.buf = "";
+    return this.nextChar();
+  }
+  html(){
+    let rest = "";
+    if (!this.done) {
+      const c = this.tokens[this.ti].pats.filter(p => p.startsWith(this.buf));
+      const exact = c.find(p => p === this.buf);
+      rest = exact !== undefined ? "" : c[0].slice(this.buf.length);
+      for (let j = this.ti + 1; j < this.tokens.length; j++) rest += this.tokens[j].pats[0];
+    }
+    return '<span class="done">' + this.typed + '</span><span class="todo">' + rest + '</span>';
+  }
+}
+function pick(prev){
+  let w; do { w = LIST[Math.floor(Math.random()*LIST.length)]; } while (w === prev && LIST.length > 1);
+  return w;
+}
+function setWord(t, E){
+  const w = pick(t.w);
+  t.set(w);
+  E.jp.textContent = w.disp;
+  E.yomi.textContent = (w.disp === w.yomi) ? "" : w.yomi.replace(/-/g, "ー");
+  E.romaji.innerHTML = t.html();
+}
+
 // ===== 画面管理 =====
 const $ = id => document.getElementById(id);
-const el = {menu:$("menu"),attack:$("attack"),hud:$("hud"),time:$("time"),score:$("score"),miss:$("miss"),
-  bar:$("bar"),barWrap:$("barWrap"),stage:$("stage"),
+const el = {menu:$("menu"),attack:$("attack"),cpu:$("cpu"),
+  hud:$("hud"),time:$("time"),score:$("score"),miss:$("miss"),bar:$("bar"),barWrap:$("barWrap"),stage:$("stage"),
   ready:$("ready"),countdown:$("countdown"),countNum:$("countNum"),play:$("play"),result:$("result"),
-  jp:$("jp"),yomi:$("yomi"),romaji:$("romaji"),hint:$("hint"),wcount:$("wcount"),
-  rScore:$("rScore"),rAcc:$("rAcc"),rKps:$("rKps"),rBest:$("rBest")};
+  hint:$("hint"),wcount:$("wcount"),rScore:$("rScore"),rAcc:$("rAcc"),rKps:$("rKps"),rBest:$("rBest"),
+  chud:$("chud"),cBarWrap:$("cBarWrap"),cBar:$("cBar"),cTime:$("cTime"),cFmt:$("cFmt"),cOpp:$("cOpp"),
+  cstage:$("cstage"),cready:$("cready"),ccount:$("ccount"),ccountNum:$("ccountNum"),cresult:$("cresult"),
+  duel:$("duel"),chint:$("chint")};
+const AE = {jp:$("jp"), yomi:$("yomi"), romaji:$("romaji")};
+const PE = {jp:$("pJp"), yomi:$("pYomi"), romaji:$("pRomaji")};
+const CE = {jp:$("cJp"), yomi:$("cYomi"), romaji:$("cRomaji")};
 el.wcount.textContent = "収録語数 " + LIST.length + "語";
 
-// state: menu / ready / count / playing / result
+const ATK_STATES = ["ready","count","playing","result"];
+const CPU_STATES = ["cready","ccount","cplaying","cresult"];
 let state = "menu";
-let cur, tokens, ti, buf, typed, score, miss, hit, left, timer, cdTimer;
 
 const HINTS = {
   ready: "訓令式（si, tu など）もヘボン式（shi, tsu など）もOK ／ 最後の「ん」は n を2回（nn）／ 伸ばし棒は - キー",
   count: "Esc：やめる",
   playing: "Esc：やめる",
-  result: ""
+  result: "",
+  cready: "1〜5：レベル ／ ←→：形式 ／ Enter：スタート ／ Esc：メニューへ",
+  ccount: "Esc：やめる",
+  cplaying: "Esc：やめる",
+  cresult: ""
 };
 
 function show(s){
   state = s;
   el.menu.hidden = (s !== "menu");
-  el.attack.hidden = (s === "menu");
+  el.attack.hidden = !ATK_STATES.includes(s);
+  el.cpu.hidden = !CPU_STATES.includes(s);
+  // スコアアタック
   el.ready.hidden = (s !== "ready");
   el.countdown.hidden = (s !== "count");
   el.play.hidden = (s !== "playing");
   el.result.hidden = (s !== "result");
+  // CPU対戦
+  const playing = (s === "cplaying");
+  el.chud.hidden = !playing;
+  el.cBarWrap.hidden = !playing;
+  el.duel.hidden = !playing;
+  el.cstage.hidden = playing;
+  el.cready.hidden = (s !== "cready");
+  el.ccount.hidden = (s !== "ccount");
+  el.cresult.hidden = (s !== "cresult");
   el.hint.textContent = HINTS[s] || "";
+  el.chint.textContent = HINTS[s] || "";
 }
-function resetStats(){ score = 0; miss = 0; hit = 0; left = TIME_LIMIT; update(); }
-function stopTimers(){ clearInterval(timer); clearInterval(cdTimer); }
+
+let timer, cdTimer, cpuTimer;
+function stopTimers(){ clearInterval(timer); clearInterval(cdTimer); clearTimeout(cpuTimer); }
 function toMenu(){ stopTimers(); show("menu"); }
-function toReady(){ stopTimers(); resetStats(); show("ready"); }
 
 function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function safeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-
-function nextWord(){
-  let w; do { w = LIST[Math.floor(Math.random()*LIST.length)]; } while (w === cur && LIST.length > 1);
-  cur = w; tokens = w.tokens; ti = 0; buf = ""; typed = "";
-  el.jp.textContent = w.disp;
-  el.yomi.textContent = (w.disp === w.yomi) ? "" : w.yomi.replace(/-/g, "ー");
-  render();
+function setCount(node, n){
+  node.textContent = n;
+  node.style.animation = "none"; void node.offsetWidth; node.style.animation = "";
 }
-function render(){
-  let rest = "";
-  if (ti < tokens.length) {
-    const c = tokens[ti].pats.filter(p => p.startsWith(buf));
-    const exact = c.find(p => p === buf);
-    rest = exact !== undefined ? "" : c[0].slice(buf.length);
-    for (let j = ti + 1; j < tokens.length; j++) rest += tokens[j].pats[0];
-  }
-  el.romaji.innerHTML = '<span class="done">' + typed + '</span><span class="todo">' + rest + '</span>';
-}
-function advance(){ ti++; buf = ""; }
-
-function press(ch){
-  if (ti >= tokens.length) return false;
-  const tok = tokens[ti], nb = buf + ch;
-  const c = tok.pats.filter(p => p.startsWith(nb));
-  if (c.length) {
-    buf = nb; typed += ch;
-    const complete = c.some(p => p === buf);
-    const longer = tok.pats.some(p => p.length > buf.length && p.startsWith(buf));
-    if (complete && !longer) advance();
-    return true;
-  }
-  if (buf && tok.pats.includes(buf)) { advance(); return press(ch); }
-  return false;
+function flash(id, cls){
+  const n = $(id); n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls);
 }
 
-// ===== カウントダウン → ゲーム開始 =====
-function setCount(n){
-  el.countNum.textContent = n;
-  el.countNum.style.animation = "none"; void el.countNum.offsetWidth; el.countNum.style.animation = "";
-}
+/* =========================================================
+   スコアアタック
+   ========================================================= */
+const me = new Typer();
+let score, miss, hit, left;
+
+function resetStats(){ score = 0; miss = 0; hit = 0; left = TIME_LIMIT; update(); }
+function toReady(){ stopTimers(); resetStats(); show("ready"); }
+
 function startCountdown(){
   stopTimers(); resetStats();
   let n = 3;
-  setCount(n); show("count");
+  setCount(el.countNum, n); show("count");
   cdTimer = setInterval(()=>{
     n--;
     if (n <= 0) { clearInterval(cdTimer); begin(); }
-    else setCount(n);
+    else setCount(el.countNum, n);
   }, 1000);
 }
 function begin(){
-  resetStats(); show("playing"); nextWord();
+  resetStats(); show("playing"); setWord(me, AE);
   timer = setInterval(()=>{ left--; update(); if(left<=0) finish(); }, 1000);
 }
 function update(){
@@ -470,33 +690,195 @@ function finish(){
   show("result");
   // ★ ここに後でFirebaseへスコア送信処理を追加します（例: saveScore(score)）
 }
+function attackKey(e){
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k.length !== 1) return;
+  e.preventDefault();
+  if (me.press(k)) {
+    hit++; score++;
+    if (me.done) { score += me.typed.length; setWord(me, AE); }
+    else AE.romaji.innerHTML = me.html();
+  } else {
+    miss++;
+    el.stage.classList.remove("miss"); void el.stage.offsetWidth; el.stage.classList.add("miss");
+  }
+  update();
+}
 
-// ===== キー入力 =====
+/* =========================================================
+   CPU対戦
+   ========================================================= */
+let level = Math.min(5, Math.max(1, Number(safeGet("tw-level")) || 3));
+let fmt = (safeGet("tw-fmt") === "battle") ? "battle" : "score";
+const pT = new Typer(), cT = new Typer();
+let P, C, cleft, climit;
+
+function renderSetup(){
+  document.querySelectorAll("#lvChips .chip").forEach(b => b.classList.toggle("on", Number(b.dataset.lv) === level));
+  document.querySelectorAll(".fmt").forEach(b => b.classList.toggle("on", b.dataset.fmt === fmt));
+  const L = LV[level];
+  $("lvInfo").innerHTML = "<b>Lv." + level + " " + L.name + "</b> ／ 速さ：約" + L.kps + "打/秒 ／ ミス率：約" + (Math.round(L.miss*1000)/10) + "%";
+}
+function setLevel(n){ level = n; safeSet("tw-level", n); renderSetup(); }
+function setFmt(f){ fmt = f; safeSet("tw-fmt", f); renderSetup(); }
+function toCpuSetup(){ stopTimers(); renderSetup(); show("cready"); }
+
+function startCpuCountdown(){
+  stopTimers();
+  let n = 3;
+  setCount(el.ccountNum, n); show("ccount");
+  cdTimer = setInterval(()=>{
+    n--;
+    if (n <= 0) { clearInterval(cdTimer); beginCpu(); }
+    else setCount(el.ccountNum, n);
+  }, 1000);
+}
+
+function beginCpu(){
+  const L = LV[level];
+  climit = FMT[fmt].time; cleft = climit;
+  P = {score:0, miss:0, hit:0, hp:BATTLE_HP};
+  C = {score:0, miss:0, hit:0, hp:BATTLE_HP};
+  el.duel.classList.toggle("score", fmt === "score");
+  el.cFmt.textContent = FMT[fmt].name;
+  el.cOpp.textContent = "CPU Lv." + level + " " + L.name;
+  $("cName").textContent = "CPU Lv." + level;
+  show("cplaying");
+  setWord(pT, PE); setWord(cT, CE);
+  renderDuel(); updateCpuHud();
+  timer = setInterval(()=>{ cleft--; updateCpuHud(); if (cleft <= 0) endCpu(); }, 1000);
+  cpuTimer = setTimeout(cpuLoop, cpuDelay(L) + 300);
+}
+function cpuDelay(L){ return 1000 / L.kps * (0.7 + Math.random() * 0.6); }
+
+function updateCpuHud(){
+  el.cTime.textContent = cleft;
+  el.cBar.style.transform = "scaleX(" + (cleft/climit) + ")";
+  const low = cleft <= 10 && cleft > 0;
+  el.chud.classList.toggle("low", low);
+  el.cBarWrap.classList.toggle("low", low);
+}
+function renderDuel(){
+  const battle = (fmt === "battle");
+  $("pTag").textContent = battle ? "HP " + P.hp : P.score + " 点";
+  $("cTag").textContent = battle ? "HP " + C.hp : C.score + " 点";
+  $("pMeter").style.transform = "scaleX(" + (P.hp / BATTLE_HP) + ")";
+  $("cMeter").style.transform = "scaleX(" + (C.hp / BATTLE_HP) + ")";
+  $("pMiss").textContent = P.miss; $("cMiss").textContent = C.miss;
+  $("pExtra").textContent = battle ? P.score + " 点" : "";
+  $("cExtra").textContent = battle ? C.score + " 点" : "";
+  PE.romaji.innerHTML = pT.html();
+  CE.romaji.innerHTML = cT.html();
+}
+function damage(target, n, sideId){
+  target.hp = Math.max(0, target.hp - n);
+  flash(sideId, "hurt");
+}
+function battleOver(){ return fmt === "battle" && (P.hp <= 0 || C.hp <= 0); }
+
+// プレイヤーの入力
+function duelKey(e){
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k.length !== 1) return;
+  e.preventDefault();
+  if (pT.press(k)) {
+    P.hit++; P.score++;
+    if (pT.done) {
+      const len = pT.typed.length;
+      P.score += len;
+      if (fmt === "battle") damage(C, len + WORD_BONUS, "cSide");
+      setWord(pT, PE);
+    }
+  } else {
+    P.miss++;
+    flash("pSide", "miss");
+    if (fmt === "battle") P.hp = Math.max(0, P.hp - MISS_DAMAGE);
+  }
+  renderDuel();
+  if (battleOver()) endCpu();
+}
+
+// CPUの動き
+function cpuLoop(){
+  if (state !== "cplaying") return;
+  const L = LV[level];
+  let extra = 0;
+  if (Math.random() < L.miss) {
+    C.miss++;
+    flash("cSide", "miss");
+    if (fmt === "battle") C.hp = Math.max(0, C.hp - MISS_DAMAGE);
+  } else {
+    const ch = cT.nextChar();
+    cT.press(ch); C.hit++; C.score++;
+    if (cT.done) {
+      const len = cT.typed.length;
+      C.score += len;
+      if (fmt === "battle") damage(P, len + WORD_BONUS, "pSide");
+      setWord(cT, CE);
+      extra = L.pause;
+    }
+  }
+  renderDuel();
+  if (battleOver()) { endCpu(); return; }
+  cpuTimer = setTimeout(cpuLoop, cpuDelay(L) + extra);
+}
+
+function endCpu(){
+  stopTimers();
+  let res;
+  if (fmt === "battle") {
+    if (P.hp <= 0 && C.hp <= 0) res = "draw";
+    else if (P.hp <= 0) res = "lose";
+    else if (C.hp <= 0) res = "win";
+    else res = P.hp > C.hp ? "win" : P.hp < C.hp ? "lose" : "draw";
+  } else {
+    res = P.score > C.score ? "win" : P.score < C.score ? "lose" : "draw";
+  }
+  const L = LV[level];
+  const v = $("cVerdict");
+  v.textContent = res === "win" ? "YOU WIN" : res === "lose" ? "YOU LOSE" : "DRAW";
+  v.className = "verdict " + res;
+  $("cResSub").textContent = "CPU Lv." + level + "「" + L.name + "」 ／ " + FMT[fmt].name;
+  $("rcName").textContent = "CPU Lv." + level;
+  const battle = (fmt === "battle");
+  $("rpMain").textContent = P.score + " 点";
+  $("rcMain").textContent = C.score + " 点";
+  $("rpSub").textContent = (battle ? "HP " + P.hp + " ／ " : "") + "ミス " + P.miss;
+  $("rcSub").textContent = (battle ? "HP " + C.hp + " ／ " : "") + "ミス " + C.miss;
+  el.chud.classList.remove("low"); el.cBarWrap.classList.remove("low");
+  show("cresult");
+}
+
+/* =========================================================
+   キー入力・ボタン
+   ========================================================= */
 document.addEventListener("keydown", e=>{
   if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
 
   if (e.key === "Escape") {
     if (state === "count" || state === "playing" || state === "result") toReady();
-    else if (state === "ready") toMenu();
+    else if (state === "ready" || state === "cready") toMenu();
+    else if (state === "ccount" || state === "cplaying" || state === "cresult") toCpuSetup();
     return;
   }
   if (state === "ready" || state === "result") {
     if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startCountdown(); }
     return;
   }
-  if (state !== "playing") return;
-
-  const k = e.key.toLowerCase();
-  if (k.length !== 1) return;
-  e.preventDefault();
-  if (press(k)) {
-    hit++; score++;
-    if (ti >= tokens.length) { score += typed.length; nextWord(); } else render();
-  } else {
-    miss++;
-    el.stage.classList.remove("miss"); void el.stage.offsetWidth; el.stage.classList.add("miss");
+  if (state === "cready") {
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startCpuCountdown(); }
+    else if (/^[1-5]$/.test(e.key)) setLevel(Number(e.key));
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setFmt(fmt === "score" ? "battle" : "score"); }
+    return;
   }
-  update();
+  if (state === "cresult") {
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startCpuCountdown(); }
+    return;
+  }
+  if (state === "playing") attackKey(e);
+  else if (state === "cplaying") duelKey(e);
 });
 
 $("goAttack").onclick = toReady;
@@ -505,7 +887,16 @@ $("backBtn").onclick = toMenu;
 $("retryBtn").onclick = startCountdown;
 $("toReadyBtn").onclick = toReady;
 
+$("goCpu").onclick = toCpuSetup;
+$("cStartBtn").onclick = startCpuCountdown;
+$("cBackBtn").onclick = toMenu;
+$("cRetryBtn").onclick = startCpuCountdown;
+$("cSetupBtn").onclick = toCpuSetup;
+document.querySelectorAll("#lvChips .chip").forEach(b => b.onclick = () => setLevel(Number(b.dataset.lv)));
+document.querySelectorAll(".fmt").forEach(b => b.onclick = () => setFmt(b.dataset.fmt));
+
 resetStats();
+renderSetup();
 show("menu");
 </script>
 </body>
