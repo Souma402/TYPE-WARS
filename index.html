@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>タイプラン</title>
+<title>TYPE-WARS</title>
 <style>
 :root{
   --bg:#1d2b2a; --panel:#26383a; --ink:#f2efe6; --dim:#8fa5a0;
@@ -17,12 +17,13 @@ body{
   display:flex; align-items:center; justify-content:center; padding:16px;
 }
 main{width:100%; max-width:720px}
-h1{font-size:1.1rem; font-weight:600; color:var(--dim); margin:0 0 16px; letter-spacing:.05em}
+h1{font-size:2rem; font-weight:800; margin:0 0 20px; letter-spacing:.12em; text-align:center}
+h1 span{color:var(--acc)}
 .stats{display:flex; gap:24px; margin-bottom:12px; color:var(--dim); font-size:.95rem}
 .stats b{color:var(--ink); font-size:1.3rem; font-variant-numeric:tabular-nums}
 .bar{height:6px; background:var(--panel); border-radius:3px; overflow:hidden; margin-bottom:24px}
 .bar i{display:block; height:100%; width:100%; background:var(--acc); transform-origin:left; transition:transform .1s linear}
-.stage{background:var(--panel); border-radius:12px; padding:40px 24px; text-align:center; min-height:240px;
+.stage{background:var(--panel); border-radius:12px; padding:40px 24px; text-align:center; min-height:260px;
   display:flex; flex-direction:column; justify-content:center; gap:14px}
 .jp{font-size:clamp(1.6rem,6vw,2.6rem); font-weight:700}
 .yomi{color:var(--dim); font-size:1rem; min-height:1.4em}
@@ -37,41 +38,68 @@ button{
   padding:12px 32px; border-radius:8px; cursor:pointer; margin-top:8px; align-self:center;
 }
 button:focus-visible{outline:3px solid var(--ink); outline-offset:2px}
+button.sub{background:transparent; color:var(--dim); border:1px solid var(--dim)}
+button:disabled{background:var(--panel); color:var(--dim); border:1px dashed var(--dim); cursor:not-allowed}
+.menu{display:flex; flex-direction:column; gap:14px; max-width:380px; margin:0 auto}
+.menu button{width:100%; margin:0; padding:18px 24px; font-size:1.15rem; display:flex; justify-content:space-between; align-items:center}
+.menu small{font-weight:400; font-size:.8rem}
+.count{font-size:6rem; font-weight:800; color:var(--acc); line-height:1}
 .result p{margin:4px 0; color:var(--dim)}
 .result .big{font-size:2.4rem; color:var(--ink); font-weight:700; margin:8px 0}
-.hint{margin-top:16px; color:var(--dim); font-size:.85rem; text-align:center; line-height:1.6}
+.btns{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+.hint{margin-top:16px; color:var(--dim); font-size:.85rem; text-align:center; line-height:1.6; min-height:1.4em}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <h1>タイプラン</h1>
-  <div class="stats">
-    <div>残り <b id="time">60</b> 秒</div>
-    <div>スコア <b id="score">0</b></div>
-    <div>ミス <b id="miss">0</b></div>
-  </div>
-  <div class="bar"><i id="bar"></i></div>
+  <h1>TYPE<span>-</span>WARS</h1>
 
-  <section class="stage" id="stage">
-    <div id="start">
-      <p class="jp" style="font-size:1.4rem">60秒で何語打てるか挑戦</p>
-      <button id="startBtn">スタート（Enter）</button>
-    </div>
-    <div id="play" hidden>
-      <div class="jp" id="jp"></div>
-      <div class="yomi" id="yomi"></div>
-      <div class="romaji" id="romaji"></div>
-    </div>
-    <div class="result" id="result" hidden>
-      <p>結果</p>
-      <p class="big"><span id="rScore">0</span> 点</p>
-      <p>正確率 <span id="rAcc">0</span>% ／ 速度 <span id="rKps">0</span> 打/秒</p>
-      <p>ベストスコア <span id="rBest">0</span> 点</p>
-      <button id="retryBtn">もう一度（Enter）</button>
+  <!-- メニュー画面 -->
+  <section id="menu">
+    <div class="menu">
+      <button id="goAttack">スコアアタック</button>
+      <button disabled>CPU対戦 <small>準備中</small></button>
+      <button disabled>オンライン対戦 <small>準備中</small></button>
     </div>
   </section>
-  <p class="hint">訓令式（si, tu など）もヘボン式（shi, tsu など）もOK<br>最後の「ん」は n を2回（nn）</p>
+
+  <!-- スコアアタック画面 -->
+  <section id="attack" hidden>
+    <div class="stats">
+      <div>残り <b id="time">60</b> 秒</div>
+      <div>スコア <b id="score">0</b></div>
+      <div>ミス <b id="miss">0</b></div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+
+    <div class="stage" id="stage">
+      <div id="ready">
+        <p class="jp" style="font-size:1.4rem">スコアアタック<br><span style="font-size:1rem;color:var(--dim);font-weight:400">60秒で何点取れるか挑戦</span></p>
+        <button id="startBtn">スタート（Enter）</button>
+        <button id="backBtn" class="sub">メニューへ戻る（Esc）</button>
+      </div>
+      <div id="countdown" hidden>
+        <div class="count" id="countNum">3</div>
+      </div>
+      <div id="play" hidden>
+        <div class="jp" id="jp"></div>
+        <div class="yomi" id="yomi"></div>
+        <div class="romaji" id="romaji"></div>
+      </div>
+      <div class="result" id="result" hidden>
+        <p>結果</p>
+        <p class="big"><span id="rScore">0</span> 点</p>
+        <p>正確率 <span id="rAcc">0</span>% ／ 速度 <span id="rKps">0</span> 打/秒</p>
+        <p>ベストスコア <span id="rBest">0</span> 点</p>
+        <div class="btns">
+          <button id="retryBtn">もう一度（Enter）</button>
+          <button id="toReadyBtn" class="sub">スタート画面へ（Esc）</button>
+        </div>
+      </div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </section>
 </main>
 
 <script>
@@ -122,10 +150,8 @@ const K = {};
  "ら ra|り ri|る ru|れ re|ろ ro|わ wa|を wo|が ga|ぎ gi|ぐ gu|げ ge|ご go|ざ za|ず zu|ぜ ze|ぞ zo|" +
  "だ da|で de|ど do|ば ba|び bi|ぶ bu|べ be|ぼ bo|ぱ pa|ぴ pi|ぷ pu|ぺ pe|ぽ po").split("|")
   .forEach(s => { const [k, r] = s.split(" "); K[k] = [r]; });
-// ヘボン式・訓令式の両方を受け付けるもの（先頭が画面に表示される打ち方）
 K["し"]=["shi","si"]; K["ち"]=["chi","ti"]; K["つ"]=["tsu","tu"]; K["ふ"]=["fu","hu"];
 K["じ"]=["ji","zi"]; K["ぢ"]=["di"]; K["づ"]=["du"]; K["ー"]=["-"];
-// 拗音（きゃ、しゅ、ちょ など）
 const Y = {"き":["ky"],"し":["sh","sy"],"ち":["ch","ty","cy"],"に":["ny"],"ひ":["hy"],"み":["my"],
   "り":["ry"],"ぎ":["gy"],"じ":["j","zy","jy"],"び":["by"],"ぴ":["py"]};
 for (const k in Y) {
@@ -134,7 +160,6 @@ for (const k in Y) {
 K["ふぁ"]=["fa"]; K["ふぃ"]=["fi"]; K["ふぇ"]=["fe"]; K["ふぉ"]=["fo"];
 K["てぃ"]=["thi"]; K["でぃ"]=["dhi"]; K["うぃ"]=["wi"]; K["うぇ"]=["we"];
 
-// よみ → トークン列（各トークンは打てるパターンの配列）
 function tokenize(yomi) {
   const raw = [];
   for (let i = 0; i < yomi.length; i++) {
@@ -143,7 +168,7 @@ function tokenize(yomi) {
     else if (c === "っ") raw.push({sok: true});
     else if (c === "ん") raw.push({nn: true});
     else if (K[c]) raw.push({pats: K[c]});
-    else return null; // 未対応の文字
+    else return null;
   }
   const out = [];
   for (let i = 0; i < raw.length; i++) {
@@ -153,7 +178,6 @@ function tokenize(yomi) {
         out.push({pats: next.pats.map(p => p[0] + p)}); i++;
       } else out.push({pats: ["xtu", "ltu"]});
     } else if (t.nn) {
-      // 最後・母音/な行/や行の前は必ず nn。それ以外の子音の前は n でも nn でもOK
       let needNN = !next || next.nn ||
         (next.pats && next.pats.some(p => /^[aiueoyn]/.test(p)));
       out.push({pats: needNN ? ["nn"] : ["n", "nn"]});
@@ -165,13 +189,41 @@ function tokenize(yomi) {
 const LIST = WORDS.map(w => ({disp: w[0], yomi: w[1], tokens: tokenize(w[1])}))
   .filter(w => { if (!w.tokens) console.warn("未対応のよみ:", w.yomi); return !!w.tokens; });
 
+// ===== 画面管理 =====
 const $ = id => document.getElementById(id);
-const el = {time:$("time"),score:$("score"),miss:$("miss"),bar:$("bar"),stage:$("stage"),
-  start:$("start"),play:$("play"),result:$("result"),jp:$("jp"),yomi:$("yomi"),romaji:$("romaji"),
+const el = {menu:$("menu"),attack:$("attack"),time:$("time"),score:$("score"),miss:$("miss"),bar:$("bar"),stage:$("stage"),
+  ready:$("ready"),countdown:$("countdown"),countNum:$("countNum"),play:$("play"),result:$("result"),
+  jp:$("jp"),yomi:$("yomi"),romaji:$("romaji"),hint:$("hint"),
   rScore:$("rScore"),rAcc:$("rAcc"),rKps:$("rKps"),rBest:$("rBest")};
 
-let state = "ready"; // ready / playing / result
-let cur, tokens, ti, buf, typed, score, miss, hit, left, timer;
+// state: menu / ready / count / playing / result
+let state = "menu";
+let cur, tokens, ti, buf, typed, score, miss, hit, left, timer, cdTimer;
+
+const HINTS = {
+  ready: "訓令式（si, tu など）もヘボン式（shi, tsu など）もOK ／ 最後の「ん」は n を2回（nn）",
+  count: "Esc：やめる",
+  playing: "Esc：やめる",
+  result: ""
+};
+
+function show(s){
+  state = s;
+  el.menu.hidden = (s !== "menu");
+  el.attack.hidden = (s === "menu");
+  el.ready.hidden = (s !== "ready");
+  el.countdown.hidden = (s !== "count");
+  el.play.hidden = (s !== "playing");
+  el.result.hidden = (s !== "result");
+  el.hint.textContent = HINTS[s] || "";
+}
+function resetStats(){
+  score = 0; miss = 0; hit = 0; left = TIME_LIMIT; update();
+}
+function stopTimers(){ clearInterval(timer); clearInterval(cdTimer); }
+
+function toMenu(){ stopTimers(); show("menu"); }
+function toReady(){ stopTimers(); resetStats(); show("ready"); }
 
 function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function safeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
@@ -195,7 +247,6 @@ function render(){
 }
 function advance(){ ti++; buf = ""; }
 
-// 1文字入力。受け付けたら true
 function press(ch){
   if (ti >= tokens.length) return false;
   const tok = tokens[ti], nb = buf + ch;
@@ -207,18 +258,24 @@ function press(ch){
     if (complete && !longer) advance();
     return true;
   }
-  // 「n」で止まっている「ん」は、次の文字を次のトークンとして扱う
-  if (buf && tok.pats.includes(buf)) {
-    advance();
-    return press(ch);
-  }
+  if (buf && tok.pats.includes(buf)) { advance(); return press(ch); }
   return false;
 }
 
+// ===== カウントダウン → ゲーム開始 =====
+function startCountdown(){
+  stopTimers(); resetStats();
+  let n = 3;
+  el.countNum.textContent = n;
+  show("count");
+  cdTimer = setInterval(()=>{
+    n--;
+    if (n <= 0) { clearInterval(cdTimer); begin(); }
+    else el.countNum.textContent = n;
+  }, 1000);
+}
 function begin(){
-  state = "playing"; score = 0; miss = 0; hit = 0; left = TIME_LIMIT;
-  el.start.hidden = true; el.result.hidden = true; el.play.hidden = false;
-  update(); nextWord();
+  resetStats(); show("playing"); nextWord();
   timer = setInterval(()=>{ left--; update(); if(left<=0) finish(); }, 1000);
 }
 function update(){
@@ -226,23 +283,32 @@ function update(){
   el.bar.style.transform = "scaleX(" + (left/TIME_LIMIT) + ")";
 }
 function finish(){
-  clearInterval(timer); state = "result";
+  stopTimers();
   const total = hit + miss;
   const acc = total ? Math.round(hit/total*100) : 0;
   const kps = (hit / TIME_LIMIT).toFixed(1);
   const best = Math.max(score, Number(safeGet("typing-best")) || 0);
   safeSet("typing-best", best);
   el.rScore.textContent = score; el.rAcc.textContent = acc; el.rKps.textContent = kps; el.rBest.textContent = best;
-  el.play.hidden = true; el.result.hidden = false;
+  show("result");
   // ★ ここに後でFirebaseへスコア送信処理を追加します（例: saveScore(score)）
 }
 
+// ===== キー入力 =====
 document.addEventListener("keydown", e=>{
   if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (state !== "playing") {
-    if (e.key === "Enter") begin();
+
+  if (e.key === "Escape") {
+    if (state === "count" || state === "playing" || state === "result") toReady();
+    else if (state === "ready") toMenu();
     return;
   }
+  if (state === "ready" || state === "result") {
+    if (e.key === "Enter" && !e.repeat) startCountdown();
+    return;
+  }
+  if (state !== "playing") return;
+
   const k = e.key.toLowerCase();
   if (k.length !== 1) return;
   e.preventDefault();
@@ -255,8 +321,15 @@ document.addEventListener("keydown", e=>{
   }
   update();
 });
-$("startBtn").onclick = begin;
-$("retryBtn").onclick = begin;
+
+$("goAttack").onclick = toReady;
+$("startBtn").onclick = startCountdown;
+$("backBtn").onclick = toMenu;
+$("retryBtn").onclick = startCountdown;
+$("toReadyBtn").onclick = toReady;
+
+resetStats();
+show("menu");
 </script>
 </body>
 </html>
