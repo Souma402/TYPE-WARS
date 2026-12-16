@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>タイプラン</title>
+<style>
+:root{
+  --bg:#1d2b2a; --panel:#26383a; --ink:#f2efe6; --dim:#8fa5a0;
+  --ok:#8fd6a1; --ng:#ff7a6b; --acc:#f5c451;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  display:flex; align-items:center; justify-content:center; padding:16px;
+}
+main{width:100%; max-width:720px}
+h1{font-size:1.1rem; font-weight:600; color:var(--dim); margin:0 0 16px; letter-spacing:.05em}
+.stats{display:flex; gap:24px; margin-bottom:12px; color:var(--dim); font-size:.95rem}
+.stats b{color:var(--ink); font-size:1.3rem; font-variant-numeric:tabular-nums}
+.bar{height:6px; background:var(--panel); border-radius:3px; overflow:hidden; margin-bottom:24px}
+.bar i{display:block; height:100%; width:100%; background:var(--acc); transform-origin:left; transition:transform .1s linear}
+.stage{background:var(--panel); border-radius:12px; padding:40px 24px; text-align:center; min-height:220px;
+  display:flex; flex-direction:column; justify-content:center; gap:14px}
+.jp{font-size:clamp(1.6rem,6vw,2.6rem); font-weight:700}
+.romaji{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:clamp(1.1rem,4vw,1.7rem); letter-spacing:.08em; word-break:break-all}
+.romaji .done{color:var(--ok)}
+.romaji .todo{color:var(--dim)}
+.stage.miss{animation:shake .15s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.stage.miss{animation:none;outline:2px solid var(--ng)}}
+button{
+  font:inherit; font-weight:600; background:var(--acc); color:#1d2b2a; border:0;
+  padding:12px 32px; border-radius:8px; cursor:pointer; margin-top:8px; align-self:center;
+}
+button:focus-visible{outline:3px solid var(--ink); outline-offset:2px}
+.result p{margin:4px 0; color:var(--dim)}
+.result .big{font-size:2.4rem; color:var(--ink); font-weight:700; margin:8px 0}
+.hint{margin-top:16px; color:var(--dim); font-size:.85rem; text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>タイプラン</h1>
+  <div class="stats">
+    <div>残り <b id="time">60</b> 秒</div>
+    <div>スコア <b id="score">0</b></div>
+    <div>ミス <b id="miss">0</b></div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+
+  <section class="stage" id="stage">
+    <div id="start">
+      <p class="jp" style="font-size:1.4rem">60秒で何語打てるか挑戦</p>
+      <button id="startBtn">スタート（Enter）</button>
+    </div>
+    <div id="play" hidden>
+      <div class="jp" id="jp"></div>
+      <div class="romaji" id="romaji"></div>
+    </div>
+    <div class="result" id="result" hidden>
+      <p>結果</p>
+      <p class="big"><span id="rScore">0</span> 点</p>
+      <p>正確率 <span id="rAcc">0</span>% ／ 速度 <span id="rKps">0</span> 打/秒</p>
+      <p>ベストスコア <span id="rBest">0</span> 点</p>
+      <button id="retryBtn">もう一度（Enter）</button>
+    </div>
+  </section>
+  <p class="hint">キーボードで表示されたローマ字を打ってください</p>
+</main>
+
+<script>
+// ===== 出題リスト（[表示, ローマ字]）。自由に追加できます =====
+const WORDS = [
+  ["さくら","sakura"],["ねこ","neko"],["いぬ","inu"],["やま","yama"],
+  ["うみ","umi"],["そら","sora"],["たいよう","taiyou"],["つき","tsuki"],
+  ["おにぎり","onigiri"],["ラーメン","ra-men"],["すし","sushi"],["てんぷら","tenpura"],
+  ["がっこう","gakkou"],["せんせい","sensei"],["ともだち","tomodachi"],["でんしゃ","densha"],
+  ["ひこうき","hikouki"],["じてんしゃ","jitensha"],["ゆうやけ","yuuyake"],["ほし","hoshi"],
+  ["ありがとう","arigatou"],["おはよう","ohayou"],["こんにちは","konnichiha"],["さようなら","sayounara"],
+  ["たいぴんぐ","taipingu"],["ぷろぐらむ","puroguramu"],["こんぴゅーた","konpyu-ta"],["きーぼーど","ki-bo-do"]
+];
+const TIME_LIMIT = 60;
+
+const $ = id => document.getElementById(id);
+const el = {time:$("time"),score:$("score"),miss:$("miss"),bar:$("bar"),stage:$("stage"),
+  start:$("start"),play:$("play"),result:$("result"),jp:$("jp"),romaji:$("romaji"),
+  rScore:$("rScore"),rAcc:$("rAcc"),rKps:$("rKps"),rBest:$("rBest")};
+
+let state = "ready"; // ready / playing / result
+let word, pos, score, miss, hit, left, timer, startedAt;
+
+function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function safeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+function nextWord(){
+  let w; do { w = WORDS[Math.floor(Math.random()*WORDS.length)]; } while (w === word);
+  word = w; pos = 0; render();
+}
+function render(){
+  el.jp.textContent = word[0];
+  const r = word[1];
+  el.romaji.innerHTML = '<span class="done">'+r.slice(0,pos)+'</span><span class="todo">'+r.slice(pos)+'</span>';
+}
+function begin(){
+  state = "playing"; score = 0; miss = 0; hit = 0; left = TIME_LIMIT; startedAt = Date.now();
+  el.start.hidden = true; el.result.hidden = true; el.play.hidden = false;
+  update(); nextWord();
+  timer = setInterval(()=>{ left--; update(); if(left<=0) finish(); }, 1000);
+}
+function update(){
+  el.time.textContent = left; el.score.textContent = score; el.miss.textContent = miss;
+  el.bar.style.transform = "scaleX(" + (left/TIME_LIMIT) + ")";
+}
+function finish(){
+  clearInterval(timer); state = "result";
+  const total = hit + miss;
+  const acc = total ? Math.round(hit/total*100) : 0;
+  const kps = (hit/ (TIME_LIMIT - Math.max(left,0)) || 0).toFixed(1);
+  const best = Math.max(score, Number(safeGet("typing-best")) || 0);
+  safeSet("typing-best", best);
+  el.rScore.textContent = score; el.rAcc.textContent = acc; el.rKps.textContent = kps; el.rBest.textContent = best;
+  el.play.hidden = true; el.result.hidden = false;
+  // ★ ここに後でFirebaseへスコア送信処理を追加します（例: saveScore(score)）
+}
+
+document.addEventListener("keydown", e=>{
+  if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (state !== "playing") {
+    if (e.key === "Enter") begin();
+    return;
+  }
+  if (e.key.length !== 1) return;
+  e.preventDefault();
+  if (e.key.toLowerCase() === word[1][pos]) {
+    pos++; hit++; score++;
+    if (pos === word[1].length) { score += word[1].length; nextWord(); } else render();
+  } else {
+    miss++;
+    el.stage.classList.remove("miss"); void el.stage.offsetWidth; el.stage.classList.add("miss");
+  }
+  update();
+});
+$("startBtn").onclick = begin;
+$("retryBtn").onclick = begin;
+</script>
+</body>
+</html>
