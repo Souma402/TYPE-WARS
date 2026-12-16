@@ -4,103 +4,179 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TYPE-WARS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#1d2b2a; --panel:#26383a; --ink:#f2efe6; --dim:#8fa5a0;
-  --ok:#8fd6a1; --ng:#ff7a6b; --acc:#f5c451;
+  --ink:#1c1650; --surface:#2b2380; --tx:#f6f3ff; --dim:#b3abe6;
+  --yel:#ffd23f; --pink:#ff5fa2; --cyan:#3de0ff; --ok:#7dffb2; --ng:#ff5b5b;
+  --disp:"Dela Gothic One","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{margin:0;min-height:100%}
 body{
-  background:var(--bg); color:var(--ink);
+  min-height:100dvh; color:var(--tx);
   font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
-  display:flex; align-items:center; justify-content:center; padding:16px;
+  background:
+    radial-gradient(circle at 12% 8%, #4a35d6 0, transparent 42%),
+    radial-gradient(circle at 92% 92%, #8a2a8a88 0, transparent 40%),
+    var(--ink);
+  background-attachment:fixed;
 }
-main{width:100%; max-width:720px}
-h1{font-size:2rem; font-weight:800; margin:0 0 20px; letter-spacing:.12em; text-align:center}
-h1 span{color:var(--acc)}
-.stats{display:flex; gap:24px; margin-bottom:12px; color:var(--dim); font-size:.95rem}
-.stats b{color:var(--ink); font-size:1.3rem; font-variant-numeric:tabular-nums}
-.bar{height:6px; background:var(--panel); border-radius:3px; overflow:hidden; margin-bottom:24px}
-.bar i{display:block; height:100%; width:100%; background:var(--acc); transform-origin:left; transition:transform .1s linear}
-.stage{background:var(--panel); border-radius:12px; padding:40px 24px; text-align:center; min-height:260px;
-  display:flex; flex-direction:column; justify-content:center; gap:14px}
-.jp{font-size:clamp(1.6rem,6vw,2.6rem); font-weight:700}
-.yomi{color:var(--dim); font-size:1rem; min-height:1.4em}
-.romaji{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:clamp(1.1rem,4vw,1.7rem); letter-spacing:.08em; word-break:break-all}
-.romaji .done{color:var(--ok)}
-.romaji .todo{color:var(--dim)}
-.stage.miss{animation:shake .15s}
-@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@media (prefers-reduced-motion:reduce){.stage.miss{animation:none;outline:2px solid var(--ng)}}
-button{
-  font:inherit; font-weight:600; background:var(--acc); color:#1d2b2a; border:0;
-  padding:12px 32px; border-radius:8px; cursor:pointer; margin-top:8px; align-self:center;
-}
-button:focus-visible{outline:3px solid var(--ink); outline-offset:2px}
-button.sub{background:transparent; color:var(--dim); border:1px solid var(--dim)}
-button:disabled{background:var(--panel); color:var(--dim); border:1px dashed var(--dim); cursor:not-allowed}
-.menu{display:flex; flex-direction:column; gap:14px; max-width:380px; margin:0 auto}
-.menu button{width:100%; margin:0; padding:18px 24px; font-size:1.15rem; display:flex; justify-content:space-between; align-items:center}
-.menu small{font-weight:400; font-size:.8rem}
-.count{font-size:6rem; font-weight:800; color:var(--acc); line-height:1}
-.result p{margin:4px 0; color:var(--dim)}
-.result .big{font-size:2.4rem; color:var(--ink); font-weight:700; margin:8px 0}
-.btns{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
-.hint{margin-top:16px; color:var(--dim); font-size:.85rem; text-align:center; line-height:1.6; min-height:1.4em}
 [hidden]{display:none!important}
+.screen{min-height:100dvh; display:flex; flex-direction:column; padding:clamp(16px,3vw,44px); gap:clamp(14px,2vw,28px)}
+
+/* ---------- ボタン ---------- */
+.btn{
+  font:inherit; font-weight:800; font-size:clamp(1.2rem,2.6vw,1.9rem);
+  padding:.85em 2em; border:0; border-radius:18px; cursor:pointer;
+  background:var(--yel); color:var(--ink); box-shadow:0 7px 0 #b88f00;
+  transition:transform .08s, box-shadow .08s;
+}
+.btn:active{transform:translateY(5px); box-shadow:0 2px 0 #b88f00}
+.btn.sub{background:transparent; color:var(--tx); box-shadow:inset 0 0 0 3px #ffffff55}
+.btn.sub:active{transform:none; box-shadow:inset 0 0 0 3px #ffffffaa}
+.btn:focus-visible,.slab:focus-visible{outline:4px solid var(--tx); outline-offset:4px}
+
+/* ---------- メニュー ---------- */
+.logo{text-align:center; padding-top:clamp(4px,2vh,28px)}
+.logo h1{
+  margin:0; font-family:var(--disp); font-weight:400; line-height:1;
+  font-size:clamp(3.4rem,13vw,10rem); letter-spacing:.02em;
+  transform:rotate(-3deg); display:inline-block;
+  text-shadow:.04em .05em 0 var(--pink);
+}
+.logo h1 i{font-style:normal; color:var(--yel)}
+.logo p{margin:clamp(10px,2vh,24px) 0 0; color:var(--dim); font-size:clamp(1rem,2.2vw,1.6rem); font-weight:700}
+.slabs{flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(12px,2vw,28px)}
+.slab{
+  position:relative; overflow:hidden; border:0; border-radius:28px; cursor:pointer; text-align:left;
+  display:flex; flex-direction:column; justify-content:flex-end; gap:.4em;
+  padding:clamp(18px,2.6vw,40px); min-height:34vh; color:var(--ink); font:inherit;
+  transition:transform .12s;
+}
+.slab:not(:disabled):hover{transform:translateY(-8px)}
+.slab::after{
+  content:attr(data-deco); position:absolute; top:-.12em; right:-.05em;
+  font-family:var(--disp); font-size:clamp(7rem,20vw,17rem); line-height:1; opacity:.2; pointer-events:none;
+}
+.slab .t{font-family:var(--disp); font-size:clamp(1.8rem,4vw,3.4rem); line-height:1.15; position:relative}
+.slab .d{font-weight:700; font-size:clamp(.95rem,1.7vw,1.3rem); position:relative}
+.s1{background:var(--yel)} .s2{background:var(--pink)} .s3{background:var(--cyan)}
+.slab:disabled{cursor:not-allowed; filter:saturate(.35) brightness(.7)}
+.badge{position:absolute; top:clamp(14px,2vw,28px); left:clamp(14px,2vw,28px); z-index:1;
+  background:var(--ink); color:var(--tx); font-weight:800; padding:.35em 1em; border-radius:99px; font-size:clamp(.9rem,1.5vw,1.15rem)}
+
+/* ---------- HUD ---------- */
+.hud{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(8px,2vw,28px); text-align:center}
+.hud .m span{display:block; color:var(--dim); font-weight:700; font-size:clamp(.85rem,1.6vw,1.3rem)}
+.hud .m b{font-family:var(--disp); font-weight:400; font-size:clamp(2.4rem,8vw,6rem); line-height:1.05; font-variant-numeric:tabular-nums}
+.hud .time b{color:var(--yel)}
+.bar{height:clamp(10px,1.6vw,18px); background:#ffffff22; border-radius:99px; overflow:hidden}
+.bar i{display:block; height:100%; width:100%; background:var(--yel); transform-origin:left; transition:transform .1s linear, background .3s}
+.low .bar i,.hud.low .time b{background:var(--pink)}
+.hud.low .time b{background:none; color:var(--pink)}
+
+/* ---------- ステージ ---------- */
+.stage{flex:1; display:flex; flex-direction:column; background:#00000033; border-radius:32px; padding:clamp(18px,3vw,48px);
+  box-shadow:inset 0 0 0 3px #ffffff1a}
+.pane{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(14px,2.4vw,32px); text-align:center; width:100%}
+.title{font-family:var(--disp); font-size:clamp(2.4rem,8vw,6.5rem); line-height:1.1}
+.lead{color:var(--dim); font-weight:700; font-size:clamp(1.1rem,2.6vw,2rem); margin-top:-.4em}
+.btns{display:flex; gap:clamp(12px,2vw,24px); justify-content:center; flex-wrap:wrap}
+.count{font-family:var(--disp); font-size:clamp(10rem,38vw,26rem); line-height:1; color:var(--yel); animation:pop .9s ease-out}
+@keyframes pop{0%{transform:scale(1.5); opacity:0}25%{opacity:1}100%{transform:scale(.9)}}
+.jp{font-family:var(--disp); font-size:clamp(2.8rem,11vw,9.5rem); line-height:1.1; word-break:break-all}
+.yomi{color:var(--dim); font-weight:700; font-size:clamp(1.2rem,3.2vw,2.4rem); min-height:1.3em}
+.romaji{font-family:var(--mono); font-weight:700; font-size:clamp(1.8rem,5.6vw,4.6rem); letter-spacing:.06em; word-break:break-all}
+.romaji .done{color:var(--ok)}
+.romaji .todo{color:#ffffff66}
+.stage.miss{animation:shake .15s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.big{font-family:var(--disp); font-size:clamp(5rem,20vw,13rem); line-height:1; color:var(--yel)}
+.big small{font-size:.28em; color:var(--tx); margin-left:.2em}
+.sum{display:flex; gap:clamp(16px,4vw,56px); flex-wrap:wrap; justify-content:center; color:var(--dim); font-weight:700; font-size:clamp(1rem,2.2vw,1.6rem)}
+.sum b{display:block; color:var(--tx); font-family:var(--disp); font-weight:400; font-size:1.8em}
+.hint{margin:0; text-align:center; color:var(--dim); font-weight:700; font-size:clamp(.9rem,1.7vw,1.3rem); line-height:1.6; min-height:1.6em}
+
+@media (max-width:760px){
+  .slabs{grid-template-columns:1fr}
+  .slab{min-height:20vh}
+  .slab::after{font-size:9rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .count{animation:none} .stage.miss{animation:none; box-shadow:inset 0 0 0 4px var(--ng)}
+  .slab,.btn{transition:none}
+}
 </style>
 </head>
 <body>
-<main>
-  <h1>TYPE<span>-</span>WARS</h1>
 
-  <!-- メニュー画面 -->
-  <section id="menu">
-    <div class="menu">
-      <button id="goAttack">スコアアタック</button>
-      <button disabled>CPU対戦 <small>準備中</small></button>
-      <button disabled>オンライン対戦 <small>準備中</small></button>
-    </div>
-  </section>
+<!-- メニュー画面 -->
+<section id="menu" class="screen">
+  <header class="logo">
+    <h1>TYPE<i>-</i>WARS</h1>
+    <p>タイピングで勝負しよう</p>
+  </header>
+  <div class="slabs">
+    <button class="slab s1" id="goAttack" data-deco="打">
+      <span class="t">スコアアタック</span><span class="d">60秒で最高スコアを狙え</span>
+    </button>
+    <button class="slab s2" disabled data-deco="VS">
+      <span class="badge">準備中</span>
+      <span class="t">CPU対戦</span><span class="d">コンピューターと勝負</span>
+    </button>
+    <button class="slab s3" disabled data-deco="NET">
+      <span class="badge">準備中</span>
+      <span class="t">オンライン対戦</span><span class="d">世界中のプレイヤーと勝負</span>
+    </button>
+  </div>
+</section>
 
-  <!-- スコアアタック画面 -->
-  <section id="attack" hidden>
-    <div class="stats">
-      <div>残り <b id="time">60</b> 秒</div>
-      <div>スコア <b id="score">0</b></div>
-      <div>ミス <b id="miss">0</b></div>
-    </div>
-    <div class="bar"><i id="bar"></i></div>
+<!-- スコアアタック画面 -->
+<section id="attack" class="screen" hidden>
+  <div class="hud" id="hud">
+    <div class="m time"><span>残り時間</span><b id="time">60</b></div>
+    <div class="m"><span>スコア</span><b id="score">0</b></div>
+    <div class="m"><span>ミス</span><b id="miss">0</b></div>
+  </div>
+  <div class="bar" id="barWrap"><i id="bar"></i></div>
 
-    <div class="stage" id="stage">
-      <div id="ready">
-        <p class="jp" style="font-size:1.4rem">スコアアタック<br><span style="font-size:1rem;color:var(--dim);font-weight:400">60秒で何点取れるか挑戦</span></p>
-        <button id="startBtn">スタート（Enter）</button>
-        <button id="backBtn" class="sub">メニューへ戻る（Esc）</button>
-      </div>
-      <div id="countdown" hidden>
-        <div class="count" id="countNum">3</div>
-      </div>
-      <div id="play" hidden>
-        <div class="jp" id="jp"></div>
-        <div class="yomi" id="yomi"></div>
-        <div class="romaji" id="romaji"></div>
-      </div>
-      <div class="result" id="result" hidden>
-        <p>結果</p>
-        <p class="big"><span id="rScore">0</span> 点</p>
-        <p>正確率 <span id="rAcc">0</span>% ／ 速度 <span id="rKps">0</span> 打/秒</p>
-        <p>ベストスコア <span id="rBest">0</span> 点</p>
-        <div class="btns">
-          <button id="retryBtn">もう一度（Enter）</button>
-          <button id="toReadyBtn" class="sub">スタート画面へ（Esc）</button>
-        </div>
+  <div class="stage" id="stage">
+    <div class="pane" id="ready">
+      <div class="title">スコアアタック</div>
+      <div class="lead">60秒で何点取れるか挑戦</div>
+      <div class="btns">
+        <button class="btn" id="startBtn">スタート（Enter）</button>
+        <button class="btn sub" id="backBtn">メニューへ（Esc）</button>
       </div>
     </div>
-    <p class="hint" id="hint"></p>
-  </section>
-</main>
+    <div class="pane" id="countdown" hidden>
+      <div class="count" id="countNum">3</div>
+    </div>
+    <div class="pane" id="play" hidden>
+      <div class="jp" id="jp"></div>
+      <div class="yomi" id="yomi"></div>
+      <div class="romaji" id="romaji"></div>
+    </div>
+    <div class="pane" id="result" hidden>
+      <div class="lead">結果</div>
+      <div class="big"><span id="rScore">0</span><small>点</small></div>
+      <div class="sum">
+        <div>正確率<b><span id="rAcc">0</span>%</b></div>
+        <div>速度<b><span id="rKps">0</span> 打/秒</b></div>
+        <div>ベスト<b><span id="rBest">0</span> 点</b></div>
+      </div>
+      <div class="btns">
+        <button class="btn" id="retryBtn">もう一度（Enter）</button>
+        <button class="btn sub" id="toReadyBtn">スタート画面へ（Esc）</button>
+      </div>
+    </div>
+  </div>
+  <p class="hint" id="hint"></p>
+</section>
 
 <script>
 // ===== 出題リスト：[表示, よみ（ひらがな）] 自由に追加できます =====
@@ -191,7 +267,8 @@ const LIST = WORDS.map(w => ({disp: w[0], yomi: w[1], tokens: tokenize(w[1])}))
 
 // ===== 画面管理 =====
 const $ = id => document.getElementById(id);
-const el = {menu:$("menu"),attack:$("attack"),time:$("time"),score:$("score"),miss:$("miss"),bar:$("bar"),stage:$("stage"),
+const el = {menu:$("menu"),attack:$("attack"),hud:$("hud"),time:$("time"),score:$("score"),miss:$("miss"),
+  bar:$("bar"),barWrap:$("barWrap"),stage:$("stage"),
   ready:$("ready"),countdown:$("countdown"),countNum:$("countNum"),play:$("play"),result:$("result"),
   jp:$("jp"),yomi:$("yomi"),romaji:$("romaji"),hint:$("hint"),
   rScore:$("rScore"),rAcc:$("rAcc"),rKps:$("rKps"),rBest:$("rBest")};
@@ -217,11 +294,8 @@ function show(s){
   el.result.hidden = (s !== "result");
   el.hint.textContent = HINTS[s] || "";
 }
-function resetStats(){
-  score = 0; miss = 0; hit = 0; left = TIME_LIMIT; update();
-}
+function resetStats(){ score = 0; miss = 0; hit = 0; left = TIME_LIMIT; update(); }
 function stopTimers(){ clearInterval(timer); clearInterval(cdTimer); }
-
 function toMenu(){ stopTimers(); show("menu"); }
 function toReady(){ stopTimers(); resetStats(); show("ready"); }
 
@@ -263,15 +337,18 @@ function press(ch){
 }
 
 // ===== カウントダウン → ゲーム開始 =====
+function setCount(n){
+  el.countNum.textContent = n;
+  el.countNum.style.animation = "none"; void el.countNum.offsetWidth; el.countNum.style.animation = "";
+}
 function startCountdown(){
   stopTimers(); resetStats();
   let n = 3;
-  el.countNum.textContent = n;
-  show("count");
+  setCount(n); show("count");
   cdTimer = setInterval(()=>{
     n--;
     if (n <= 0) { clearInterval(cdTimer); begin(); }
-    else el.countNum.textContent = n;
+    else setCount(n);
   }, 1000);
 }
 function begin(){
@@ -281,6 +358,9 @@ function begin(){
 function update(){
   el.time.textContent = left; el.score.textContent = score; el.miss.textContent = miss;
   el.bar.style.transform = "scaleX(" + (left/TIME_LIMIT) + ")";
+  const low = left <= 10 && left > 0 && state !== "ready";
+  el.hud.classList.toggle("low", low);
+  el.barWrap.classList.toggle("low", low);
 }
 function finish(){
   stopTimers();
@@ -290,6 +370,7 @@ function finish(){
   const best = Math.max(score, Number(safeGet("typing-best")) || 0);
   safeSet("typing-best", best);
   el.rScore.textContent = score; el.rAcc.textContent = acc; el.rKps.textContent = kps; el.rBest.textContent = best;
+  el.hud.classList.remove("low"); el.barWrap.classList.remove("low");
   show("result");
   // ★ ここに後でFirebaseへスコア送信処理を追加します（例: saveScore(score)）
 }
@@ -304,7 +385,7 @@ document.addEventListener("keydown", e=>{
     return;
   }
   if (state === "ready" || state === "result") {
-    if (e.key === "Enter" && !e.repeat) startCountdown();
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startCountdown(); }
     return;
   }
   if (state !== "playing") return;
