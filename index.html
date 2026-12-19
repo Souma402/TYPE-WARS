@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TYPE-WARS var.1.0.2</title>
+<title>TYPE-WARS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -41,9 +41,52 @@ body{
 }
 .btn:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(154,208,255,.25)}
 .btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.5; cursor:wait; transform:none; box-shadow:none}
 .btn.sub{background:transparent; color:var(--tx); border-color:var(--line)}
 .btn.sub:hover{background:rgba(255,255,255,.06); box-shadow:none}
-.btn:focus-visible,.slab:focus-visible,.chip:focus-visible,.fmt:focus-visible{outline:2px solid var(--acc); outline-offset:4px}
+.btn:focus-visible,.slab:focus-visible,.chip:focus-visible,.fmt:focus-visible,.acct-btn:focus-visible,.tab:focus-visible{outline:2px solid var(--acc); outline-offset:4px}
+
+/* ---------- アカウント（メニュー右上） ---------- */
+.acct{
+  position:fixed; z-index:5; top:clamp(12px,3vh,28px); right:clamp(12px,3vw,32px);
+  display:flex; align-items:center; gap:clamp(8px,1.2vw,14px);
+}
+.acct-name{color:var(--dim); font-weight:700; font-size:clamp(.78rem,1.6vh,.92rem); max-width:28vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.acct-name b{color:var(--tx); font-weight:900}
+.acct-btn{
+  font:inherit; font-weight:800; font-size:clamp(.78rem,1.7vh,.95rem); color:var(--tx); cursor:pointer;
+  padding:.65em 1.3em; border-radius:6px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.05);
+  transition:background .15s, border-color .15s;
+}
+.acct-btn:hover{background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.5)}
+.acct-btn.out{border-color:rgba(255,183,154,.5); color:var(--acc2)}
+
+/* ---------- ログイン・新規登録の画面 ---------- */
+.modal{
+  position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+  padding:16px; background:rgba(5,7,12,.72); backdrop-filter:blur(4px);
+}
+.card{
+  width:100%; max-width:420px; max-height:100%; overflow:auto;
+  background:#151a26; border:1px solid var(--line); border-radius:20px; padding:clamp(18px,3.4vh,32px);
+}
+.tabs{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:clamp(14px,2.4vh,22px); background:rgba(255,255,255,.05); padding:4px; border-radius:12px}
+.tab{
+  font:inherit; font-weight:800; font-size:.95rem; color:var(--dim); cursor:pointer;
+  padding:.65em 0; border:0; border-radius:9px; background:transparent;
+}
+.tab.on{background:var(--acc); color:#0d1018}
+.field{display:block; margin-bottom:clamp(10px,1.8vh,16px)}
+.field span{display:block; color:var(--dim); font-weight:700; font-size:.82rem; margin-bottom:6px}
+.field input{
+  width:100%; font:inherit; font-size:1rem; color:var(--tx); padding:.75em .9em;
+  border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,.05);
+}
+.field input:focus{outline:2px solid var(--acc); outline-offset:1px; border-color:transparent}
+.note{margin:0 0 10px; color:var(--dim); font-size:.78rem; line-height:1.6}
+.err{margin:0 0 12px; min-height:1.3em; color:var(--ng); font-weight:700; font-size:.85rem; line-height:1.5}
+.card .btns{margin-top:6px}
+.card .btn{padding:.8em 1.6em}
 
 /* ---------- メニュー ---------- */
 #menu{justify-content:center; gap:clamp(28px,7vh,72px)}
@@ -160,10 +203,10 @@ body{
 .me .meter i{background:var(--acc)}
 .cpu .meter i{background:var(--acc2)}
 .duel.score .meter{display:none}
-.field{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(6px,1.6vh,16px); text-align:center}
-.field .jp{font-size:clamp(1.3rem,min(3.4vw,6vh),3rem)}
-.field .yomi{font-size:clamp(.7rem,min(1.4vw,2.2vh),1rem)}
-.field .romaji{font-size:clamp(.9rem,min(2vw,3.6vh),1.7rem)}
+.field-box{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(6px,1.6vh,16px); text-align:center}
+.field-box .jp{font-size:clamp(1.3rem,min(3.4vw,6vh),3rem)}
+.field-box .yomi{font-size:clamp(.7rem,min(1.4vw,2.2vh),1rem)}
+.field-box .romaji{font-size:clamp(.9rem,min(2vw,3.6vh),1.7rem)}
 .cpu .romaji .done{color:var(--acc2)}
 .foot{display:flex; justify-content:space-between; color:var(--dim); font-weight:700; font-size:clamp(.72rem,1.5vh,.88rem)}
 .foot b{color:var(--tx); font-family:var(--disp); font-weight:600}
@@ -190,6 +233,10 @@ body{
   .fmts{grid-template-columns:1fr}
   .side{padding:12px 10px; border-radius:18px}
 }
+@media (max-width:560px){
+  .acct{flex-direction:column; align-items:flex-end; gap:6px}
+  .acct-name{max-width:60vw}
+}
 @media (prefers-reduced-motion:reduce){
   .count{animation:none} .stage.miss{animation:none; border-color:var(--ng)}
   .side.miss{animation:none; border-color:var(--ng)} .side.hurt{animation:none}
@@ -201,6 +248,10 @@ body{
 
 <!-- メニュー画面 -->
 <section id="menu" class="screen">
+  <div class="acct" id="acct">
+    <span class="acct-name" id="acctName">ゲスト</span>
+    <button class="acct-btn" id="acctBtn" type="button">新規登録・ログイン</button>
+  </div>
   <header class="logo">
     <h1>TYPE<i>-</i>WARS</h1>
     <p>タイピングで勝負しよう</p>
@@ -324,7 +375,7 @@ body{
     <div class="side me" id="pSide">
       <div class="who"><span class="name">あなた</span><span class="tag" id="pTag">0 点</span></div>
       <div class="meter"><i id="pMeter"></i></div>
-      <div class="field">
+      <div class="field-box">
         <div class="jp" id="pJp"></div>
         <div class="yomi" id="pYomi"></div>
         <div class="romaji" id="pRomaji"></div>
@@ -334,7 +385,7 @@ body{
     <div class="side cpu" id="cSide">
       <div class="who"><span class="name" id="cName">CPU</span><span class="tag" id="cTag">0 点</span></div>
       <div class="meter"><i id="cMeter"></i></div>
-      <div class="field">
+      <div class="field-box">
         <div class="jp" id="cJp"></div>
         <div class="yomi" id="cYomi"></div>
         <div class="romaji" id="cRomaji"></div>
@@ -344,6 +395,33 @@ body{
   </div>
   <p class="hint" id="chint"></p>
 </section>
+
+<!-- 新規登録・ログイン画面 -->
+<div class="modal" id="authModal" hidden role="dialog" aria-modal="true" aria-label="新規登録・ログイン">
+  <div class="card">
+    <div class="tabs">
+      <button type="button" class="tab on" data-mode="login">ログイン</button>
+      <button type="button" class="tab" data-mode="signup">新規登録</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label class="field"><span>アカウント名</span>
+        <input id="aName" type="text" autocomplete="username" maxlength="16" autocapitalize="none" spellcheck="false">
+      </label>
+      <label class="field"><span>パスワード</span>
+        <input id="aPass" type="password" autocomplete="current-password">
+      </label>
+      <label class="field" id="aPass2Row" hidden><span>パスワード（確認）</span>
+        <input id="aPass2" type="password" autocomplete="new-password">
+      </label>
+      <p class="note" id="aNote"></p>
+      <p class="err" id="aErr" role="alert"></p>
+      <div class="btns">
+        <button class="btn" id="aSubmit" type="submit">ログイン</button>
+        <button class="btn sub" id="aCancel" type="button">閉じる（Esc）</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <script>
 // ===== 出題リスト =====
@@ -690,6 +768,7 @@ function finish(){
   el.hud.classList.remove("low"); el.barWrap.classList.remove("low");
   show("result");
   // ★ ここに後でFirebaseへスコア送信処理を追加します（例: saveScore(score)）
+  //   ログイン中のユーザーは currentUser で分かります（ゲストのときは null）
 }
 function attackKey(e){
   if (e.repeat) return;
@@ -847,9 +926,114 @@ function endCpu(){
 }
 
 /* =========================================================
+   アカウント（新規登録・ログイン・ログアウト）
+   Firebase Authentication は下の <script type="module"> が担当します
+   ========================================================= */
+let currentUser = null;      // ログイン中のユーザー（ゲストのときは null）
+let authOpen = false;
+let authMode = "login";
+let authBusy = false;
+
+const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
+const userName = u => (u && (u.displayName || (u.email || "").split("@")[0])) || "";
+
+function renderAcct(){
+  const btn = $("acctBtn"), nm = $("acctName");
+  if (currentUser) {
+    nm.innerHTML = "ログイン中：<b></b>";
+    nm.querySelector("b").textContent = userName(currentUser);
+    btn.textContent = "ログアウト";
+    btn.classList.add("out");
+  } else {
+    nm.textContent = "ゲスト";
+    btn.textContent = "新規登録・ログイン";
+    btn.classList.remove("out");
+  }
+}
+// Firebase側からログイン状態の変化が届く
+window.TWAuthChanged = u => { currentUser = u || null; renderAcct(); };
+
+function setAuthMode(m){
+  authMode = m;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.mode === m));
+  const signup = (m === "signup");
+  $("aPass2Row").hidden = !signup;
+  $("aSubmit").textContent = signup ? "登録する" : "ログイン";
+  $("aPass").autocomplete = signup ? "new-password" : "current-password";
+  $("aNote").textContent = signup
+    ? "アカウント名：半角英数字と _ （3〜16文字） ／ パスワード：6文字以上。パスワードは再設定できないので、忘れないようにしてください。"
+    : "";
+  $("aErr").textContent = "";
+}
+function openAuth(){
+  authOpen = true;
+  $("authModal").hidden = false;
+  $("aName").value = ""; $("aPass").value = ""; $("aPass2").value = "";
+  setAuthMode("login");
+  setTimeout(() => $("aName").focus(), 0);
+}
+function closeAuth(){
+  authOpen = false;
+  $("authModal").hidden = true;
+  if (document.activeElement) document.activeElement.blur();
+}
+function authError(e){
+  const c = (e && e.code) || "";
+  if (c === "auth/email-already-in-use") return "このアカウント名はすでに使われています。";
+  if (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/user-not-found" || c === "auth/invalid-login-credentials")
+    return "アカウント名またはパスワードが違います。";
+  if (c === "auth/weak-password") return "パスワードは6文字以上にしてください。";
+  if (c === "auth/too-many-requests") return "試行回数が多すぎます。しばらく待ってからやり直してください。";
+  if (c === "auth/network-request-failed") return "通信に失敗しました。ネット接続を確認してください。";
+  if (c === "auth/operation-not-allowed") return "Firebaseでメール/パスワードのログインが有効になっていません。";
+  if (c === "auth/invalid-api-key" || c === "auth/api-key-not-valid") return "Firebaseの設定（apiKey）が正しくありません。";
+  if (c === "auth/unauthorized-domain") return "このサイトのドメインがFirebaseで許可されていません。";
+  return "エラーが発生しました（" + (c || "不明") + "）";
+}
+async function submitAuth(ev){
+  ev.preventDefault();
+  if (authBusy) return;
+  const A = window.TWAuth;
+  const err = $("aErr");
+  if (!A) { err.textContent = "オンライン機能を読み込めませんでした。ネット接続を確認して、ページを再読み込みしてください。"; return; }
+  if (!A.configured) { err.textContent = "Firebaseの設定がまだ入力されていません（コードの firebaseConfig を書き換えてください）。"; return; }
+  const name = $("aName").value.trim(), pw = $("aPass").value;
+  if (!NAME_RE.test(name)) { err.textContent = "アカウント名は半角英数字と _ の3〜16文字にしてください。"; return; }
+  if (pw.length < 6) { err.textContent = "パスワードは6文字以上にしてください。"; return; }
+  if (authMode === "signup" && pw !== $("aPass2").value) { err.textContent = "パスワード（確認）が一致しません。"; return; }
+  err.textContent = "";
+  authBusy = true; $("aSubmit").disabled = true;
+  try {
+    if (authMode === "signup") await A.signUp(name, pw);
+    else await A.signIn(name, pw);
+    closeAuth();
+  } catch (e) {
+    err.textContent = authError(e);
+  } finally {
+    authBusy = false; $("aSubmit").disabled = false;
+  }
+}
+
+$("acctBtn").onclick = async () => {
+  if (currentUser) {
+    try { if (window.TWAuth) await window.TWAuth.signOut(); } catch (e) { console.warn(e); }
+    if (document.activeElement) document.activeElement.blur();
+  } else openAuth();
+};
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => setAuthMode(t.dataset.mode));
+$("authForm").addEventListener("submit", submitAuth);
+$("aCancel").onclick = closeAuth;
+$("authModal").addEventListener("mousedown", e => { if (e.target === $("authModal")) closeAuth(); });
+
+/* =========================================================
    キー入力・ボタン
    ========================================================= */
 document.addEventListener("keydown", e=>{
+  // ログイン画面を開いている間は、ゲームのキー操作を止める
+  if (authOpen) {
+    if (e.key === "Escape" && !e.isComposing) closeAuth();
+    return;
+  }
   if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
 
   if (e.key === "Escape") {
@@ -892,7 +1076,62 @@ document.querySelectorAll(".fmt").forEach(b => b.onclick = () => setFmt(b.datase
 
 resetStats();
 renderSetup();
+renderAcct();
 show("menu");
+</script>
+
+<!-- ===== Firebase Authentication ===== -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, onAuthStateChanged, updateProfile
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+// ★★★ ここをFirebaseコンソールでコピーした設定に書き換えてください ★★★
+const firebaseConfig = {
+  apiKey: "AIzaSyBBMVCRqCP-18qeROxWFrU-hDyCLm4r6CM",
+  authDomain: "type-wars-b4235.firebaseapp.com",
+  projectId: "type-wars-b4235",
+  storageBucket: "type-wars-b4235.firebasestorage.app",
+  messagingSenderId: "1074453253752",
+  appId: "1:1074453253752:web:45e6fae0635d68079fa78d"
+};
+
+const configured = !String(firebaseConfig.apiKey).startsWith("YOUR_");
+
+if (!configured) {
+  // 設定が未入力のときは、ゲームだけ動かす（ログインは使えない）
+  window.TWAuth = { configured: false };
+} else {
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // アカウント名 → Firebase用の内部メールアドレス（実際にメールは送られません）
+  const toEmail = name => name.toLowerCase() + "@typewars.example.com";
+
+  window.TWAuth = {
+    configured: true,
+    async signUp(name, pw){
+      const cred = await createUserWithEmailAndPassword(auth, toEmail(name), pw);
+      await updateProfile(cred.user, { displayName: name });
+      // 表示名の設定後に、画面へ最新の状態を伝える
+      if (window.TWAuthChanged) window.TWAuthChanged(auth.currentUser);
+      return cred.user;
+    },
+    async signIn(name, pw){
+      const cred = await signInWithEmailAndPassword(auth, toEmail(name), pw);
+      return cred.user;
+    },
+    signOut(){ return signOut(auth); }
+  };
+
+  // ログイン・ログアウト・ページ再読み込み時の状態を受け取る
+  onAuthStateChanged(auth, user => {
+    window.TWUser = user;
+    if (window.TWAuthChanged) window.TWAuthChanged(user);
+  });
+}
 </script>
 </body>
 </html>
