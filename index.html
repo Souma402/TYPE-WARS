@@ -3,7 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TYPE-WARS var.1.1.0</title>
+<title>TYPE-WARS</title>
+<script>
+// ★★★ Firebaseの設定（ここだけ書き換えてください）★★★
+window.TW_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBBMVCRqCP-18qeROxWFrU-hDyCLm4r6CM",
+  authDomain: "type-wars-b4235.firebaseapp.com",
+  databaseURL: "https://type-wars-b4235-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "type-wars-b4235",
+  storageBucket: "type-wars-b4235.firebasestorage.app",
+  messagingSenderId: "1074453253752",
+  appId: "1:1074453253752:web:45e6fae0635d68079fa78d"
+};
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -41,9 +53,10 @@ body{
 }
 .btn:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(154,208,255,.25)}
 .btn:active{transform:translateY(0)}
-.btn:disabled{opacity:.5; cursor:wait; transform:none; box-shadow:none}
+.btn:disabled{opacity:.45; cursor:not-allowed; transform:none; box-shadow:none}
 .btn.sub{background:transparent; color:var(--tx); border-color:var(--line)}
 .btn.sub:hover{background:rgba(255,255,255,.06); box-shadow:none}
+.btn.small{padding:.5em 1.1em; font-size:clamp(.75rem,1.6vh,.9rem)}
 .btn:focus-visible,.slab:focus-visible,.chip:focus-visible,.fmt:focus-visible,.acct-btn:focus-visible,.tab:focus-visible{outline:2px solid var(--acc); outline-offset:4px}
 
 /* ---------- アカウント（メニュー右上） ---------- */
@@ -88,6 +101,13 @@ body{
 .card .btns{margin-top:6px}
 .card .btn{padding:.8em 1.6em}
 
+/* ---------- 通知 ---------- */
+.toast{
+  position:fixed; z-index:30; left:50%; bottom:clamp(16px,4vh,40px); transform:translateX(-50%);
+  background:#151a26; border:1px solid rgba(255,255,255,.25); border-radius:99px;
+  padding:.8em 1.5em; font-weight:700; font-size:clamp(.8rem,1.8vh,.95rem); max-width:90vw; text-align:center;
+}
+
 /* ---------- メニュー ---------- */
 #menu{justify-content:center; gap:clamp(28px,7vh,72px)}
 .logo{text-align:center}
@@ -109,6 +129,8 @@ body{
 .slab.main{background:linear-gradient(160deg, rgba(154,208,255,.18), rgba(154,208,255,.04)); border-color:rgba(154,208,255,.4)}
 .slab.warm{background:linear-gradient(160deg, rgba(255,183,154,.18), rgba(255,183,154,.04)); border-color:rgba(255,183,154,.4)}
 .slab.warm:not(:disabled):hover{border-color:rgba(255,183,154,.8)}
+.slab.cool{background:linear-gradient(160deg, rgba(139,224,176,.18), rgba(139,224,176,.04)); border-color:rgba(139,224,176,.4)}
+.slab.cool:not(:disabled):hover{border-color:rgba(139,224,176,.85)}
 .slab::after{
   content:attr(data-deco); position:absolute; right:.06em; bottom:-.12em;
   font-family:var(--disp); font-weight:800; font-size:clamp(5rem,min(14vw,24vh),9rem); line-height:1;
@@ -117,10 +139,6 @@ body{
 .slab .t{position:relative; font-weight:900; font-size:clamp(1.1rem,min(2.2vw,3vh),1.6rem)}
 .slab .d{position:relative; color:var(--dim); font-size:clamp(.78rem,1.6vh,.95rem)}
 .slab:disabled{cursor:not-allowed; opacity:.55}
-.badge{
-  position:absolute; top:clamp(14px,1.8vw,22px); left:clamp(18px,2.4vw,32px);
-  border:1px solid var(--line); color:var(--dim); border-radius:99px; padding:.2em .9em; font-size:.78rem; font-weight:700
-}
 
 /* ---------- 時間・スコア・ミス ---------- */
 .hud{display:grid; grid-template-columns:repeat(3,1fr); align-items:end}
@@ -141,6 +159,7 @@ body{
   padding:clamp(18px,4vh,48px);
 }
 .pane{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(12px,2.6vh,28px); text-align:center; width:100%}
+#omenu,#ojoin,#olobby{justify-content:safe center; overflow-y:auto}
 .title{font-family:var(--disp); font-weight:800; font-size:clamp(1.5rem,min(4.4vw,6vh),2.8rem); line-height:1.2}
 .lead{color:var(--dim); font-weight:500; font-size:clamp(.85rem,min(2vw,2.2vh),1.1rem); letter-spacing:.06em}
 .lead.small{font-size:clamp(.72rem,1.5vh,.88rem); margin-top:-.8em}
@@ -160,7 +179,7 @@ body{
 .sum b{display:block; margin-top:.3em; color:var(--tx); font-family:var(--disp); font-weight:600; font-size:1.7em}
 .hint{margin:0; text-align:center; color:var(--dim); font-size:clamp(.72rem,1.5vh,.88rem); line-height:1.6; min-height:1.2em}
 
-/* ---------- CPU設定 ---------- */
+/* ---------- CPU設定・形式ボタン ---------- */
 .group{display:flex; flex-direction:column; align-items:center; gap:clamp(8px,1.4vh,14px); width:100%}
 .chips{display:flex; gap:clamp(8px,1.4vw,14px); justify-content:center; flex-wrap:wrap}
 .chip{
@@ -183,8 +202,34 @@ body{
 .fmt span{color:var(--dim); font-size:clamp(.72rem,1.5vh,.88rem); line-height:1.5}
 .fmt:hover{border-color:rgba(255,255,255,.3)}
 .fmt.on{border-color:var(--acc); background:rgba(154,208,255,.12)}
+.fmt:disabled{cursor:default}
+.fmt:disabled:not(.on):hover{border-color:var(--line)}
 
-/* ---------- 対戦画面（左：自分／右：CPU） ---------- */
+/* ---------- オンライン：参加・ロビー ---------- */
+.code-input{
+  width:min(100%,360px); font-family:var(--disp); font-weight:600; font-size:clamp(1.8rem,5vh,3rem);
+  letter-spacing:.3em; text-align:center; color:var(--tx); padding:.4em .2em .4em .5em;
+  border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.05);
+}
+.code-input:focus{outline:2px solid var(--acc); outline-offset:2px}
+.roomcode{display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap}
+.roomcode b{
+  font-family:var(--disp); font-weight:800; font-size:clamp(2rem,min(8vw,10vh),4rem);
+  letter-spacing:.18em; padding-left:.18em; color:var(--ok);
+}
+.players{display:grid; grid-template-columns:1fr auto 1fr; align-items:stretch; gap:clamp(10px,2vw,24px); width:100%; max-width:680px}
+.pl{
+  min-width:0; text-align:center; border:1px solid var(--line); border-radius:18px;
+  background:rgba(255,255,255,.03); padding:clamp(10px,1.8vh,16px) clamp(12px,1.6vw,20px);
+}
+.pl span{display:block; color:var(--dim); font-weight:700; font-size:clamp(.7rem,1.5vh,.85rem)}
+.pl b{display:block; margin-top:.2em; font-weight:900; font-size:clamp(.95rem,2.4vh,1.3rem); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pl.a{border-color:rgba(154,208,255,.45)}
+.pl.b{border-color:rgba(255,183,154,.45)}
+.pl.wait b{color:var(--dim); font-weight:500}
+.players .mid{align-self:center; font-family:var(--disp); font-weight:800; color:var(--dim)}
+
+/* ---------- 対戦画面（左：自分／右：相手） ---------- */
 .duel{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,2vw,24px)}
 .side{
   min-height:0; min-width:0; overflow:hidden; display:flex; flex-direction:column;
@@ -194,8 +239,8 @@ body{
 .side.me{border-color:rgba(154,208,255,.35)}
 .side.cpu{border-color:rgba(255,183,154,.35)}
 .who{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
-.who .name{font-weight:900; font-size:clamp(.9rem,2vh,1.15rem)}
-.who .tag{font-family:var(--disp); font-weight:600; font-size:clamp(1rem,2.6vh,1.5rem); font-variant-numeric:tabular-nums}
+.who .name{font-weight:900; font-size:clamp(.9rem,2vh,1.15rem); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.who .tag{font-family:var(--disp); font-weight:600; font-size:clamp(1rem,2.6vh,1.5rem); font-variant-numeric:tabular-nums; white-space:nowrap}
 .me .tag{color:var(--acc)}
 .cpu .tag{color:var(--acc2)}
 .meter{height:8px; border-radius:99px; background:var(--line); overflow:hidden}
@@ -220,15 +265,15 @@ body{
 .verdict.lose{color:var(--acc2)}
 .verdict.draw{color:var(--tx)}
 .vs{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:clamp(12px,3vw,40px); width:100%; max-width:720px}
-.vs .p span{display:block; color:var(--dim); font-weight:700; font-size:clamp(.75rem,1.6vh,.9rem)}
+.vs .p span{display:block; color:var(--dim); font-weight:700; font-size:clamp(.75rem,1.6vh,.9rem); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .vs .p b{display:block; margin:.15em 0; font-family:var(--disp); font-weight:600; font-size:clamp(1.3rem,4vh,2.2rem)}
 .vs .p small{color:var(--dim); font-size:clamp(.72rem,1.5vh,.88rem)}
 .vs .mid{font-family:var(--disp); font-weight:800; color:var(--dim); font-size:clamp(.9rem,2vh,1.2rem)}
 
 @media (max-width:760px){
   .slabs{grid-template-columns:1fr}
-  .slab{min-height:clamp(84px,17vh,130px); padding:16px 20px}
-  .slab::after{font-size:5rem}
+  .slab{min-height:clamp(70px,14vh,120px); padding:14px 20px}
+  .slab::after{font-size:4.5rem}
   #menu{gap:clamp(18px,4vh,36px)}
   .fmts{grid-template-columns:1fr}
   .side{padding:12px 10px; border-radius:18px}
@@ -263,9 +308,8 @@ body{
     <button class="slab warm" id="goCpu" data-deco="VS">
       <span class="t">CPU対戦</span><span class="d">レベルを選んでコンピューターと勝負</span>
     </button>
-    <button class="slab" disabled data-deco="NET">
-      <span class="badge">準備中</span>
-      <span class="t">オンライン対戦</span><span class="d">世界中のプレイヤーと勝負</span>
+    <button class="slab cool" id="goOnline" data-deco="NET">
+      <span class="t">オンライン対戦</span><span class="d">ルームを作って友達と勝負</span>
     </button>
   </div>
 </section>
@@ -314,7 +358,7 @@ body{
   <p class="hint" id="hint"></p>
 </section>
 
-<!-- CPU対戦画面 -->
+<!-- CPU対戦・オンライン対戦の対戦画面 -->
 <section id="cpu" class="screen wide" hidden>
   <div class="hud" id="chud" hidden>
     <div class="m"><span>対戦形式</span><b class="txt" id="cFmt"></b></div>
@@ -324,7 +368,7 @@ body{
   <div class="bar" id="cBarWrap" hidden><i id="cBar"></i></div>
 
   <div class="stage" id="cstage">
-    <!-- 設定 -->
+    <!-- CPU設定 -->
     <div class="pane" id="cready">
       <div class="title">CPU対戦</div>
       <div class="group">
@@ -363,6 +407,7 @@ body{
         <div class="mid">VS</div>
         <div class="p"><span id="rcName">CPU</span><b id="rcMain">0</b><small id="rcSub"></small></div>
       </div>
+      <div class="lead small" id="cWaitNote"></div>
       <div class="btns">
         <button class="btn" id="cRetryBtn">もう一度（Enter）</button>
         <button class="btn sub" id="cSetupBtn">設定へ（Esc）</button>
@@ -370,7 +415,7 @@ body{
     </div>
   </div>
 
-  <!-- 対戦中：左が自分、右がCPU -->
+  <!-- 対戦中：左が自分、右が相手 -->
   <div class="duel score" id="duel" hidden>
     <div class="side me" id="pSide">
       <div class="who"><span class="name">あなた</span><span class="tag" id="pTag">0 点</span></div>
@@ -394,6 +439,64 @@ body{
     </div>
   </div>
   <p class="hint" id="chint"></p>
+</section>
+
+<!-- オンライン対戦（ルーム作成・参加・ロビー） -->
+<section id="online" class="screen" hidden>
+  <div class="stage">
+    <!-- 入口 -->
+    <div class="pane" id="omenu">
+      <div class="title">オンライン対戦</div>
+      <div class="lead">ルームを作って、6桁のコードを友達に伝えよう</div>
+      <div class="btns">
+        <button class="btn" id="oCreate" type="button">ルームを作成</button>
+        <button class="btn" id="oJoin" type="button">コードで参加</button>
+      </div>
+      <p class="err" id="oErr" role="alert"></p>
+      <div class="btns">
+        <button class="btn sub" id="oBack" type="button">メニューへ（Esc）</button>
+      </div>
+    </div>
+    <!-- コードで参加 -->
+    <div class="pane" id="ojoin" hidden>
+      <div class="title">コードで参加</div>
+      <div class="lead">ホストから聞いた6桁のコードを入力</div>
+      <form id="joinForm" novalidate style="display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,18px);width:100%">
+        <input class="code-input" id="jCode" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" aria-label="ルームコード">
+        <p class="err" id="jErr" role="alert" style="margin:0"></p>
+        <div class="btns" style="margin-top:0">
+          <button class="btn" id="jSubmit" type="submit">参加する（Enter）</button>
+          <button class="btn sub" id="jBack" type="button">戻る（Esc）</button>
+        </div>
+      </form>
+    </div>
+    <!-- ロビー -->
+    <div class="pane" id="olobby" hidden>
+      <div class="lead">ルームコード</div>
+      <div class="roomcode">
+        <b id="lCode">000000</b>
+        <button class="btn sub small" id="lCopy" type="button">コピー</button>
+      </div>
+      <div class="players">
+        <div class="pl a"><span id="lMeRole">あなた</span><b id="lMeName"></b></div>
+        <div class="mid">VS</div>
+        <div class="pl b" id="lOppBox"><span id="lOppRole">対戦相手</span><b id="lOppName"></b></div>
+      </div>
+      <div class="group">
+        <div class="lead" id="lFmtLead">対戦形式</div>
+        <div class="fmts">
+          <button class="fmt ofmt" type="button" data-ofmt="score"><b>スコアアタック形式</b><span>60秒で多く点を取った方が勝ち（1文字 = 1点）</span></button>
+          <button class="fmt ofmt" type="button" data-ofmt="battle"><b>バトル形式</b><span>1文字ごとに相手にダメージ、ミスは自分にダメージ（制限90秒）</span></button>
+        </div>
+      </div>
+      <div class="lead small" id="lNote"></div>
+      <div class="btns">
+        <button class="btn" id="lStart" type="button">スタート（Enter）</button>
+        <button class="btn sub" id="lLeave" type="button">退出（Esc）</button>
+      </div>
+    </div>
+  </div>
+  <p class="hint" id="ohint"></p>
 </section>
 
 <!-- 新規登録・ログイン画面 -->
@@ -422,6 +525,8 @@ body{
     </form>
   </div>
 </div>
+
+<div class="toast" id="toast" hidden></div>
 
 <script>
 // ===== 出題リスト =====
@@ -610,8 +715,9 @@ const LIST = WORDS.map(w => ({disp: w[0], yomi: w[1], tokens: tokenize(w[1])}))
     if (seen.has(w.disp)) return false;
     seen.add(w.disp); return true;
   });
+LIST.forEach((w, i) => { w.i = i; });   // オンライン対戦で「今どの語か」を共有するための番号
 
-// ===== 1人分のタイピング状態（自分・CPUで共通）=====
+// ===== 1人分のタイピング状態（自分・CPU・オンライン相手で共通）=====
 class Typer {
   set(w){ this.w = w; this.tokens = w.tokens; this.ti = 0; this.buf = ""; this.typed = ""; }
   get done(){ return this.ti >= this.tokens.length; }
@@ -663,21 +769,24 @@ function setWord(t, E){
 
 // ===== 画面管理 =====
 const $ = id => document.getElementById(id);
-const el = {menu:$("menu"),attack:$("attack"),cpu:$("cpu"),
+const el = {menu:$("menu"),attack:$("attack"),cpu:$("cpu"),online:$("online"),
+  omenu:$("omenu"),ojoin:$("ojoin"),olobby:$("olobby"),
   hud:$("hud"),time:$("time"),score:$("score"),miss:$("miss"),bar:$("bar"),barWrap:$("barWrap"),stage:$("stage"),
   ready:$("ready"),countdown:$("countdown"),countNum:$("countNum"),play:$("play"),result:$("result"),
   hint:$("hint"),wcount:$("wcount"),rScore:$("rScore"),rAcc:$("rAcc"),rKps:$("rKps"),rBest:$("rBest"),
   chud:$("chud"),cBarWrap:$("cBarWrap"),cBar:$("cBar"),cTime:$("cTime"),cFmt:$("cFmt"),cOpp:$("cOpp"),
   cstage:$("cstage"),cready:$("cready"),ccount:$("ccount"),ccountNum:$("ccountNum"),cresult:$("cresult"),
-  duel:$("duel"),chint:$("chint")};
+  duel:$("duel"),chint:$("chint"),ohint:$("ohint")};
 const AE = {jp:$("jp"), yomi:$("yomi"), romaji:$("romaji")};
 const PE = {jp:$("pJp"), yomi:$("pYomi"), romaji:$("pRomaji")};
 const CE = {jp:$("cJp"), yomi:$("cYomi"), romaji:$("cRomaji")};
 el.wcount.textContent = "収録語数 " + LIST.length + "語";
 
 const ATK_STATES = ["ready","count","playing","result"];
-const CPU_STATES = ["cready","ccount","cplaying","cresult"];
+const CPU_STATES = ["cready","ccount","cplaying","cwait","cresult"];
+const ON_STATES  = ["omenu","ojoin","olobby"];
 let state = "menu";
+let mode = "cpu";     // "cpu" か "online"（対戦画面の動作を切り替える）
 
 const HINTS = {
   ready: "訓令式（si, tu など）もヘボン式（shi, tsu など）もOK ／ 最後の「ん」は n を2回（nn）／ 伸ばし棒は - キー",
@@ -687,21 +796,36 @@ const HINTS = {
   cready: "1〜5：レベル ／ ←→：形式 ／ Enter：スタート ／ Esc：メニューへ",
   ccount: "Esc：やめる",
   cplaying: "Esc：やめる",
+  cwait: "",
+  cresult: "",
+  omenu: "Esc：メニューへ",
+  ojoin: "6桁のコードを入力して Enter ／ Esc：戻る",
+  olobby: "Esc：退出"
+};
+const ONHINTS = {
+  ccount: "Esc：ルームを退出（不戦敗）",
+  cplaying: "Esc：ルームを退出（不戦敗）",
+  cwait: "結果を集計中…",
   cresult: ""
 };
+function hintFor(s){
+  if (mode === "online" && ONHINTS[s] !== undefined) return ONHINTS[s];
+  return HINTS[s] || "";
+}
 
 function show(s){
   state = s;
   el.menu.hidden = (s !== "menu");
   el.attack.hidden = !ATK_STATES.includes(s);
   el.cpu.hidden = !CPU_STATES.includes(s);
+  el.online.hidden = !ON_STATES.includes(s);
   // スコアアタック
   el.ready.hidden = (s !== "ready");
   el.countdown.hidden = (s !== "count");
   el.play.hidden = (s !== "playing");
   el.result.hidden = (s !== "result");
-  // CPU対戦
-  const playing = (s === "cplaying");
+  // 対戦画面（CPU・オンライン共通）
+  const playing = (s === "cplaying" || s === "cwait");
   el.chud.hidden = !playing;
   el.cBarWrap.hidden = !playing;
   el.duel.hidden = !playing;
@@ -709,12 +833,19 @@ function show(s){
   el.cready.hidden = (s !== "cready");
   el.ccount.hidden = (s !== "ccount");
   el.cresult.hidden = (s !== "cresult");
-  el.hint.textContent = HINTS[s] || "";
-  el.chint.textContent = HINTS[s] || "";
+  // オンライン
+  el.omenu.hidden = (s !== "omenu");
+  el.ojoin.hidden = (s !== "ojoin");
+  el.olobby.hidden = (s !== "olobby");
+  const h = hintFor(s);
+  el.hint.textContent = h; el.chint.textContent = h; el.ohint.textContent = h;
 }
 
-let timer, cdTimer, cpuTimer;
-function stopTimers(){ clearInterval(timer); clearInterval(cdTimer); clearTimeout(cpuTimer); }
+let timer, cdTimer, cpuTimer, waitTimer, sendTimer;
+function stopTimers(){
+  clearInterval(timer); clearInterval(cdTimer); clearTimeout(cpuTimer);
+  clearTimeout(waitTimer); clearTimeout(sendTimer); sendTimer = null;
+}
 function toMenu(){ stopTimers(); show("menu"); }
 
 function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -725,6 +856,11 @@ function setCount(node, n){
 }
 function flash(id, cls){
   const n = $(id); n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls);
+}
+let toastTimer;
+function notify(msg){
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4200);
 }
 
 /* =========================================================
@@ -787,25 +923,115 @@ function attackKey(e){
 }
 
 /* =========================================================
-   CPU対戦
+   対戦（CPU・オンライン共通の部分）
    ========================================================= */
 let level = Math.min(5, Math.max(1, Number(safeGet("tw-level")) || 3));
-let fmt = (safeGet("tw-fmt") === "battle") ? "battle" : "score";
-const pT = new Typer(), cT = new Typer();
-let P, C, cleft, climit;
+let fmt = (safeGet("tw-fmt") === "battle") ? "battle" : "score";   // CPU設定で選んだ形式
+let gfmt = "score";                                                 // いま遊んでいる対戦の形式
+const pT = new Typer(), cT = new Typer(), oT = new Typer();
+const EMPTY = {disp:"", yomi:"", tokens:[], i:-1};
+oT.set(EMPTY);
+const fresh = () => ({score:0, miss:0, hit:0, hp:BATTLE_HP});
+let P = fresh(), C = fresh(), cleft = 0, climit = 60;
 
+function updateCpuHud(){
+  el.cTime.textContent = cleft;
+  el.cBar.style.transform = "scaleX(" + (cleft/climit) + ")";
+  const low = cleft <= 10 && cleft > 0;
+  el.chud.classList.toggle("low", low);
+  el.cBarWrap.classList.toggle("low", low);
+}
+function renderDuel(){
+  const battle = (gfmt === "battle");
+  $("pTag").textContent = battle ? "HP " + P.hp : P.score + " 点";
+  $("cTag").textContent = battle ? "HP " + C.hp : C.score + " 点";
+  $("pMeter").style.transform = "scaleX(" + (P.hp / BATTLE_HP) + ")";
+  $("cMeter").style.transform = "scaleX(" + (C.hp / BATTLE_HP) + ")";
+  $("pMiss").textContent = P.miss; $("cMiss").textContent = C.miss;
+  $("pExtra").textContent = battle ? P.score + " 点" : "";
+  $("cExtra").textContent = battle ? C.score + " 点" : "";
+  PE.romaji.innerHTML = pT.html();
+  CE.romaji.innerHTML = (mode === "online" ? oT : cT).html();
+}
+function damage(target, n, sideId){
+  target.hp = Math.max(0, target.hp - n);
+  flash(sideId, "hurt");
+}
+function judge(){
+  if (gfmt === "battle") {
+    if (P.hp <= 0 && C.hp <= 0) return "draw";
+    if (P.hp <= 0) return "lose";
+    if (C.hp <= 0) return "win";
+    return P.hp > C.hp ? "win" : P.hp < C.hp ? "lose" : "draw";
+  }
+  return P.score > C.score ? "win" : P.score < C.score ? "lose" : "draw";
+}
+function updateResultButtons(){
+  const on = (mode === "online"), host = (myRole === "host");
+  const rb = $("cRetryBtn");
+  const oppIn = !!(room && room.guestUid && room.guest);
+  rb.hidden = on && !host;
+  rb.disabled = on && host && !oppIn;
+  $("cWaitNote").textContent = !on ? "" : host ? (oppIn ? "" : "相手が退出しました") : "ホストが次の対戦を始めるのを待っています";
+  $("cSetupBtn").textContent = on ? "ロビーへ（Esc）" : "設定へ（Esc）";
+}
+function showResultUI(res, sub, oppLabel){
+  const v = $("cVerdict");
+  v.textContent = res === "win" ? "YOU WIN" : res === "lose" ? "YOU LOSE" : "DRAW";
+  v.className = "verdict " + res;
+  $("cResSub").textContent = sub;
+  $("rcName").textContent = oppLabel;
+  const battle = (gfmt === "battle");
+  $("rpMain").textContent = P.score + " 点";
+  $("rcMain").textContent = C.score + " 点";
+  $("rpSub").textContent = (battle ? "HP " + P.hp + " ／ " : "") + "ミス " + P.miss;
+  $("rcSub").textContent = (battle ? "HP " + C.hp + " ／ " : "") + "ミス " + C.miss;
+  el.chud.classList.remove("low"); el.cBarWrap.classList.remove("low");
+  updateResultButtons();
+  show("cresult");
+  if (mode === "online") checkRoundStart();
+}
+
+// プレイヤーの入力（1文字ごとに得点・ダメージ）
+function duelKey(e){
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k.length !== 1) return;
+  e.preventDefault();
+  const online = (mode === "online");
+  if (pT.press(k)) {
+    P.hit++;
+    if (!online) {
+      P.score += CHAR_SCORE;
+      if (gfmt === "battle") damage(C, CHAR_DAMAGE, "cSide");
+    }
+    if (pT.done) setWord(pT, PE);
+  } else {
+    P.miss++;
+    flash("pSide", "miss");
+    if (!online && gfmt === "battle") P.hp = Math.max(0, P.hp - MISS_DAMAGE);
+  }
+  if (online) { recompute(); sendMe(false); }
+  renderDuel();
+  if (online) { if (battleOverOnline()) endOnline(); }
+  else if (gfmt === "battle" && (P.hp <= 0 || C.hp <= 0)) endCpu();
+}
+
+/* =========================================================
+   CPU対戦
+   ========================================================= */
 function renderSetup(){
   document.querySelectorAll("#lvChips .chip").forEach(b => b.classList.toggle("on", Number(b.dataset.lv) === level));
-  document.querySelectorAll(".fmt").forEach(b => b.classList.toggle("on", b.dataset.fmt === fmt));
+  document.querySelectorAll("#cready .fmt").forEach(b => b.classList.toggle("on", b.dataset.fmt === fmt));
   const L = LV[level];
   $("lvInfo").innerHTML = "<b>Lv." + level + " " + L.name + "</b> ／ 速さ：約" + L.kps + "打/秒 ／ ミス率：約" + (Math.round(L.miss*1000)/10) + "%";
 }
 function setLevel(n){ level = n; safeSet("tw-level", n); renderSetup(); }
 function setFmt(f){ fmt = f; safeSet("tw-fmt", f); renderSetup(); }
-function toCpuSetup(){ stopTimers(); renderSetup(); show("cready"); }
+function toCpuSetup(){ stopTimers(); mode = "cpu"; renderSetup(); show("cready"); }
 
 function startCpuCountdown(){
-  stopTimers();
+  stopTimers(); mode = "cpu";
   let n = 3;
   setCount(el.ccountNum, n); show("ccount");
   cdTimer = setInterval(()=>{
@@ -814,14 +1040,13 @@ function startCpuCountdown(){
     else setCount(el.ccountNum, n);
   }, 1000);
 }
-
 function beginCpu(){
   const L = LV[level];
-  climit = FMT[fmt].time; cleft = climit;
-  P = {score:0, miss:0, hit:0, hp:BATTLE_HP};
-  C = {score:0, miss:0, hit:0, hp:BATTLE_HP};
-  el.duel.classList.toggle("score", fmt === "score");
-  el.cFmt.textContent = FMT[fmt].name;
+  gfmt = fmt;
+  climit = FMT[gfmt].time; cleft = climit;
+  P = fresh(); C = fresh();
+  el.duel.classList.toggle("score", gfmt === "score");
+  el.cFmt.textContent = FMT[gfmt].name;
   el.cOpp.textContent = "CPU Lv." + level + " " + L.name;
   $("cName").textContent = "CPU Lv." + level;
   show("cplaying");
@@ -832,104 +1057,289 @@ function beginCpu(){
 }
 function cpuDelay(L){ return 1000 / L.kps * (0.7 + Math.random() * 0.6); }
 
-function updateCpuHud(){
-  el.cTime.textContent = cleft;
-  el.cBar.style.transform = "scaleX(" + (cleft/climit) + ")";
-  const low = cleft <= 10 && cleft > 0;
-  el.chud.classList.toggle("low", low);
-  el.cBarWrap.classList.toggle("low", low);
-}
-function renderDuel(){
-  const battle = (fmt === "battle");
-  $("pTag").textContent = battle ? "HP " + P.hp : P.score + " 点";
-  $("cTag").textContent = battle ? "HP " + C.hp : C.score + " 点";
-  $("pMeter").style.transform = "scaleX(" + (P.hp / BATTLE_HP) + ")";
-  $("cMeter").style.transform = "scaleX(" + (C.hp / BATTLE_HP) + ")";
-  $("pMiss").textContent = P.miss; $("cMiss").textContent = C.miss;
-  $("pExtra").textContent = battle ? P.score + " 点" : "";
-  $("cExtra").textContent = battle ? C.score + " 点" : "";
-  PE.romaji.innerHTML = pT.html();
-  CE.romaji.innerHTML = cT.html();
-}
-function damage(target, n, sideId){
-  target.hp = Math.max(0, target.hp - n);
-  flash(sideId, "hurt");
-}
-function battleOver(){ return fmt === "battle" && (P.hp <= 0 || C.hp <= 0); }
-
-// プレイヤーの入力（1文字ごとに得点・ダメージ）
-function duelKey(e){
-  if (e.repeat) return;
-  const k = e.key.toLowerCase();
-  if (k.length !== 1) return;
-  e.preventDefault();
-  if (pT.press(k)) {
-    P.hit++; P.score += CHAR_SCORE;
-    if (fmt === "battle") damage(C, CHAR_DAMAGE, "cSide");
-    if (pT.done) setWord(pT, PE);
-  } else {
-    P.miss++;
-    flash("pSide", "miss");
-    if (fmt === "battle") P.hp = Math.max(0, P.hp - MISS_DAMAGE);
-  }
-  renderDuel();
-  if (battleOver()) endCpu();
-}
-
 // CPUの動き（1文字ごとに得点・ダメージ）
 function cpuLoop(){
-  if (state !== "cplaying") return;
+  if (state !== "cplaying" || mode !== "cpu") return;
   const L = LV[level];
   let extra = 0;
   if (Math.random() < L.miss) {
     C.miss++;
     flash("cSide", "miss");
-    if (fmt === "battle") C.hp = Math.max(0, C.hp - MISS_DAMAGE);
+    if (gfmt === "battle") C.hp = Math.max(0, C.hp - MISS_DAMAGE);
   } else {
     const ch = cT.nextChar();
     cT.press(ch); C.hit++; C.score += CHAR_SCORE;
-    if (fmt === "battle") damage(P, CHAR_DAMAGE, "pSide");
+    if (gfmt === "battle") damage(P, CHAR_DAMAGE, "pSide");
     if (cT.done) {
       setWord(cT, CE);
       extra = L.pause;
     }
   }
   renderDuel();
-  if (battleOver()) { endCpu(); return; }
+  if (gfmt === "battle" && (P.hp <= 0 || C.hp <= 0)) { endCpu(); return; }
   cpuTimer = setTimeout(cpuLoop, cpuDelay(L) + extra);
 }
-
 function endCpu(){
   stopTimers();
-  let res;
-  if (fmt === "battle") {
-    if (P.hp <= 0 && C.hp <= 0) res = "draw";
-    else if (P.hp <= 0) res = "lose";
-    else if (C.hp <= 0) res = "win";
-    else res = P.hp > C.hp ? "win" : P.hp < C.hp ? "lose" : "draw";
-  } else {
-    res = P.score > C.score ? "win" : P.score < C.score ? "lose" : "draw";
-  }
   const L = LV[level];
-  const v = $("cVerdict");
-  v.textContent = res === "win" ? "YOU WIN" : res === "lose" ? "YOU LOSE" : "DRAW";
-  v.className = "verdict " + res;
-  $("cResSub").textContent = "CPU Lv." + level + "「" + L.name + "」 ／ " + FMT[fmt].name;
-  $("rcName").textContent = "CPU Lv." + level;
-  const battle = (fmt === "battle");
-  $("rpMain").textContent = P.score + " 点";
-  $("rcMain").textContent = C.score + " 点";
-  $("rpSub").textContent = (battle ? "HP " + P.hp + " ／ " : "") + "ミス " + P.miss;
-  $("rcSub").textContent = (battle ? "HP " + C.hp + " ／ " : "") + "ミス " + C.miss;
-  el.chud.classList.remove("low"); el.cBarWrap.classList.remove("low");
-  show("cresult");
+  showResultUI(judge(), "CPU Lv." + level + "「" + L.name + "」 ／ " + FMT[gfmt].name, "CPU Lv." + level);
+}
+
+/* =========================================================
+   オンライン対戦
+   ルーム情報は Firebase Realtime Database（下の <script type="module">）で共有します。
+   自分の「打った数・ミスの数」だけを送り合い、点数と体力は両方の画面で同じ式で計算します。
+   ========================================================= */
+let room = null, roomCode = null, myRole = null;   // myRole: "host" か "guest"
+let unwatch = null, lastRound = null, onlineRound = 0;
+let O = null, lastOppName = "相手", meDone = false, netBusy = false;
+
+const myName = () => currentUser ? userName(currentUser) : "ゲスト";
+const oppNode = () => room ? (myRole === "host" ? room.guest : room.host) : null;
+const oppName = () => { const n = oppNode(); return (n && n.name) || lastOppName || "相手"; };
+const oppValid = () => !!(O && O.r === onlineRound);
+
+function netError(e){
+  const c = (e && e.code) || "", m = String((e && e.message) || "");
+  if (c === "net/not-configured") return "Firebaseの設定が入力されていません（firebaseConfig を確認してください）。";
+  if (c === "net/timeout") return "データベースに接続できません。databaseURL とネット接続を確認してください。";
+  if (c === "room/not-found") return "そのコードのルームは見つかりません。";
+  if (c === "room/full") return "そのルームはすでに満員です。";
+  if (c === "room/own") return "自分が作ったルームには参加できません。別の端末やブラウザ（シークレットウィンドウなど）から参加してください。";
+  if (c === "room/code-failed") return "ルームを作れませんでした。もう一度お試しください。";
+  if (c === "auth/operation-not-allowed" || c === "auth/admin-restricted-operation") return "Firebaseで「匿名」ログインが有効になっていません。";
+  if (c === "auth/network-request-failed") return "通信に失敗しました。ネット接続を確認してください。";
+  if (/PERMISSION_DENIED/i.test(c + m)) return "データベースの権限がありません。Realtime Databaseのルールを確認してください。";
+  if (/database url/i.test(m)) return "databaseURL が正しく設定されていません。";
+  return "エラーが発生しました（" + (c || m || "不明") + "）";
+}
+
+// ---------- 入口・参加 ----------
+function goOnline(){ mode = "online"; $("oErr").textContent = ""; show("omenu"); }
+async function createRoomUI(){
+  if (netBusy) return;
+  netBusy = true; $("oErr").textContent = "";
+  $("oCreate").disabled = true; $("oJoin").disabled = true;
+  try {
+    const N = window.TWNet;
+    if (!N || !N.configured) throw {code:"net/not-configured"};
+    const code = await N.createRoom(myName());
+    enterRoom(code, "host");
+  } catch (e) {
+    console.warn(e); $("oErr").textContent = netError(e);
+  } finally {
+    netBusy = false; $("oCreate").disabled = false; $("oJoin").disabled = false;
+  }
+}
+function openJoin(){
+  $("jCode").value = ""; $("jErr").textContent = "";
+  show("ojoin");
+  setTimeout(() => $("jCode").focus(), 0);
+}
+async function joinRoomUI(ev){
+  ev.preventDefault();
+  if (netBusy) return;
+  const code = $("jCode").value.trim();
+  if (!/^\d{6}$/.test(code)) { $("jErr").textContent = "6桁の数字を入力してください。"; return; }
+  netBusy = true; $("jErr").textContent = ""; $("jSubmit").disabled = true;
+  try {
+    const N = window.TWNet;
+    if (!N || !N.configured) throw {code:"net/not-configured"};
+    await N.joinRoom(code, myName());
+    enterRoom(code, "guest");
+  } catch (e) {
+    console.warn(e); $("jErr").textContent = netError(e);
+  } finally {
+    netBusy = false; $("jSubmit").disabled = false;
+  }
+}
+
+// ---------- ルームの出入り ----------
+function enterRoom(code, role){
+  roomCode = code; myRole = role; room = null; O = null; lastRound = null; lastOppName = "相手";
+  if (unwatch) unwatch();
+  unwatch = window.TWNet.watch(code, onRoom);
+  show("olobby");
+  renderLobby();
+}
+async function leaveRoom(){
+  const code = roomCode, role = myRole;
+  if (unwatch) { unwatch(); unwatch = null; }
+  roomCode = null; myRole = null; room = null; O = null;
+  stopTimers();
+  show("omenu");
+  try { if (code && window.TWNet && window.TWNet.configured) await window.TWNet.leave(code, role); }
+  catch (e) { console.warn(e); }
+}
+function closeRoomLocal(msg){
+  if (unwatch) { unwatch(); unwatch = null; }
+  roomCode = null; myRole = null; room = null; O = null;
+  stopTimers();
+  notify(msg);
+  show("omenu");
+}
+function toLobby(){ stopTimers(); show("olobby"); renderLobby(); checkRoundStart(); }
+
+// ---------- ルームの状態が変わったとき ----------
+function onRoom(v){
+  const prev = room; room = v;
+  if (!v) {
+    if (myRole === "guest") closeRoomLocal("ホストが退出したため、ルームが閉じられました。");
+    return;
+  }
+  if (lastRound === null) lastRound = v.round || 0;
+  const on = oppNode();
+  O = on || null;
+  if (on && on.name) lastOppName = on.name;
+
+  if (myRole === "host" && prev && prev.guestUid && !v.guestUid) {
+    notify("相手が退出しました。");
+    if (mode === "online" && ["ccount","cplaying","cwait"].includes(state)) { stopTimers(); show("olobby"); }
+  }
+  if (state === "olobby") renderLobby();
+  if (mode === "online" && state === "cresult") updateResultButtons();
+  if (state === "cplaying" || state === "cwait") onOppUpdate();
+  checkRoundStart();
+}
+function checkRoundStart(){
+  const idle = (state === "olobby") || (state === "cresult" && mode === "online");
+  if (room && idle && lastRound !== null && (room.round || 0) > lastRound && room.fmt) {
+    lastRound = room.round;
+    startOnlineCountdown(room.fmt, room.round);
+  }
+}
+
+// ---------- ロビー ----------
+function renderLobby(){
+  if (!room || !roomCode) return;
+  const host = (myRole === "host");
+  const hasOpp = host ? !!(room.guestUid && room.guest) : !!room.host;
+  const on = oppNode();
+  $("lCode").textContent = roomCode;
+  $("lMeRole").textContent = host ? "あなた（ホスト）" : "あなた（参加者）";
+  $("lMeName").textContent = myName();
+  $("lOppRole").textContent = host ? "対戦相手（参加者）" : "対戦相手（ホスト）";
+  $("lOppName").textContent = hasOpp ? ((on && on.name) || "ゲスト") : "参加を待っています…";
+  $("lOppBox").classList.toggle("wait", !hasOpp);
+  document.querySelectorAll(".ofmt").forEach(b => {
+    b.classList.toggle("on", room.fmt === b.dataset.ofmt);
+    b.disabled = !host;
+  });
+  $("lFmtLead").textContent = host ? "対戦形式を選んでください" : "対戦形式（ホストが選びます）";
+  const can = host && hasOpp && !!room.fmt;
+  $("lStart").hidden = !host;
+  $("lStart").disabled = !can;
+  let note = "";
+  if (host) note = !hasOpp ? "相手が参加するのを待っています" : !room.fmt ? "対戦形式を選ぶとスタートできます" : "スタートできます";
+  else note = room.fmt ? "ホストがスタートするのを待っています" : "ホストが対戦形式を選んでいます";
+  $("lNote").textContent = note;
+  el.ohint.textContent = host ? "形式を選んで Enter でスタート ／ Esc：退出" : "Esc：退出";
+}
+function hostStart(){
+  if (myRole !== "host" || !room || !room.fmt || !room.guestUid || !room.guest) return;
+  window.TWNet.startRound(roomCode, (room.round || 0) + 1).catch(e => notify(netError(e)));
+}
+
+// ---------- 対戦の進行 ----------
+function startOnlineCountdown(f, r){
+  stopTimers();
+  mode = "online"; gfmt = f; onlineRound = r; meDone = false;
+  P = fresh(); C = fresh();
+  pT.w = null; pT.typed = ""; oT.set(EMPTY);
+  sendMe(true);   // 自分の記録を0に戻して、このラウンドの番号をつける
+  let n = 3;
+  setCount(el.ccountNum, n); show("ccount");
+  cdTimer = setInterval(()=>{
+    n--;
+    if (n <= 0) { clearInterval(cdTimer); beginOnline(); }
+    else setCount(el.ccountNum, n);
+  }, 1000);
+}
+function beginOnline(){
+  climit = FMT[gfmt].time; cleft = climit;
+  el.duel.classList.toggle("score", gfmt === "score");
+  el.cFmt.textContent = FMT[gfmt].name;
+  el.cOpp.textContent = oppName();
+  $("cName").textContent = oppName();
+  show("cplaying");
+  setWord(pT, PE);
+  sendMe(true);
+  recompute(); renderOpp(); renderDuel(); updateCpuHud();
+  timer = setInterval(()=>{ cleft--; updateCpuHud(); if (cleft <= 0) endOnline(); }, 1000);
+}
+
+// 自分のデータをFirebaseへ送る（打つたびではなく、少しまとめて送る）
+function sendMe(now){
+  if (!window.TWNet || !window.TWNet.configured || !roomCode) return;
+  if (now) { clearTimeout(sendTimer); sendTimer = null; doSend(); return; }
+  if (sendTimer) return;
+  sendTimer = setTimeout(() => { sendTimer = null; doSend(); }, 90);
+}
+function doSend(){
+  if (!roomCode || !myRole) return;
+  const d = {
+    name: myName(), hit: P.hit, miss: P.miss, done: meDone, r: onlineRound,
+    wi: (pT.w && typeof pT.w.i === "number") ? pT.w.i : -1,
+    ty: pT.typed || ""
+  };
+  window.TWNet.putMe(roomCode, myRole, d).catch(e => console.warn(e));
+}
+
+// 打った数・ミスの数から、点数と体力を計算する（両方の画面で同じ結果になる）
+function recompute(){
+  const v = oppValid();
+  const oh = v ? (O.hit || 0) : 0, om = v ? (O.miss || 0) : 0;
+  const pp = P.hp, cc = C.hp;
+  C.hit = oh; C.miss = om;
+  P.score = P.hit * CHAR_SCORE;
+  C.score = oh * CHAR_SCORE;
+  P.hp = Math.max(0, BATTLE_HP - oh * CHAR_DAMAGE - P.miss * MISS_DAMAGE);
+  C.hp = Math.max(0, BATTLE_HP - P.hit * CHAR_DAMAGE - om * MISS_DAMAGE);
+  if (gfmt === "battle") {
+    if (P.hp < pp) flash("pSide", "hurt");
+    if (C.hp < cc) flash("cSide", "hurt");
+  }
+}
+function renderOpp(){
+  if (oppValid() && typeof O.wi === "number" && LIST[O.wi]) {
+    const w = LIST[O.wi];
+    oT.set(w);
+    for (const ch of String(O.ty || "")) oT.press(ch);
+    CE.jp.textContent = w.disp;
+    CE.yomi.textContent = (w.disp === w.yomi) ? "" : w.yomi.replace(/-/g, "ー");
+  } else {
+    oT.set(EMPTY);
+    CE.jp.textContent = ""; CE.yomi.textContent = "";
+  }
+}
+const battleOverOnline = () => gfmt === "battle" && (P.hp <= 0 || C.hp <= 0);
+
+function onOppUpdate(){
+  recompute(); renderOpp(); renderDuel();
+  if (state === "cplaying") { if (battleOverOnline()) endOnline(); }
+  else if (state === "cwait") { if (oppValid() && O.done) finalizeOnline(); }
+}
+function endOnline(){
+  if (state !== "cplaying") return;
+  clearInterval(timer);
+  meDone = true;
+  show("cwait");
+  sendMe(true);   // 最終結果を送る
+  waitTimer = setTimeout(finalizeOnline, 5000);   // 相手の結果が来なくても5秒で結果を出す
+  if (oppValid() && O.done) finalizeOnline();
+}
+function finalizeOnline(){
+  if (state !== "cwait") return;
+  clearTimeout(waitTimer);
+  recompute(); renderOpp(); renderDuel();
+  showResultUI(judge(), "オンライン対戦 ／ " + FMT[gfmt].name, oppName());
 }
 
 /* =========================================================
    アカウント（新規登録・ログイン・ログアウト）
    Firebase Authentication は下の <script type="module"> が担当します
    ========================================================= */
-let currentUser = null;      // ログイン中のユーザー（ゲストのときは null）
+let currentUser = null;      // ログイン中のユーザー（ゲストのときは null。匿名ログインはゲスト扱い）
 let authOpen = false;
 let authMode = "login";
 let authBusy = false;
@@ -951,7 +1361,7 @@ function renderAcct(){
   }
 }
 // Firebase側からログイン状態の変化が届く
-window.TWAuthChanged = u => { currentUser = u || null; renderAcct(); };
+window.TWAuthChanged = u => { currentUser = (u && !u.isAnonymous) ? u : null; renderAcct(); };
 
 function setAuthMode(m){
   authMode = m;
@@ -996,7 +1406,7 @@ async function submitAuth(ev){
   const A = window.TWAuth;
   const err = $("aErr");
   if (!A) { err.textContent = "オンライン機能を読み込めませんでした。ネット接続を確認して、ページを再読み込みしてください。"; return; }
-  if (!A.configured) { err.textContent = "Firebaseの設定がまだ入力されていません（コードの firebaseConfig を書き換えてください）。"; return; }
+  if (!A.configured) { err.textContent = "Firebaseの設定がまだ入力されていません（コード上部の TW_FIREBASE_CONFIG を書き換えてください）。"; return; }
   const name = $("aName").value.trim(), pw = $("aPass").value;
   if (!NAME_RE.test(name)) { err.textContent = "アカウント名は半角英数字と _ の3〜16文字にしてください。"; return; }
   if (pw.length < 6) { err.textContent = "パスワードは6文字以上にしてください。"; return; }
@@ -1035,13 +1445,19 @@ document.addEventListener("keydown", e=>{
     return;
   }
   if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const online = (mode === "online");
 
   if (e.key === "Escape") {
     if (state === "count" || state === "playing" || state === "result") toReady();
-    else if (state === "ready" || state === "cready") toMenu();
+    else if (state === "ready" || state === "cready" || state === "omenu") toMenu();
+    else if (state === "ojoin") { if (document.activeElement) document.activeElement.blur(); show("omenu"); }
+    else if (state === "olobby") leaveRoom();
+    else if (online && (state === "ccount" || state === "cplaying" || state === "cwait")) leaveRoom();
+    else if (online && state === "cresult") toLobby();
     else if (state === "ccount" || state === "cplaying" || state === "cresult") toCpuSetup();
     return;
   }
+  if (state === "ojoin") return;   // コード入力中はゲームのキー操作をしない
   if (state === "ready" || state === "result") {
     if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startCountdown(); }
     return;
@@ -1052,8 +1468,12 @@ document.addEventListener("keydown", e=>{
     else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setFmt(fmt === "score" ? "battle" : "score"); }
     return;
   }
+  if (state === "olobby") {
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); hostStart(); }
+    return;
+  }
   if (state === "cresult") {
-    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startCpuCountdown(); }
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); if (online) hostStart(); else startCpuCountdown(); }
     return;
   }
   if (state === "playing") attackKey(e);
@@ -1069,10 +1489,29 @@ $("toReadyBtn").onclick = toReady;
 $("goCpu").onclick = toCpuSetup;
 $("cStartBtn").onclick = startCpuCountdown;
 $("cBackBtn").onclick = toMenu;
-$("cRetryBtn").onclick = startCpuCountdown;
-$("cSetupBtn").onclick = toCpuSetup;
+$("cRetryBtn").onclick = () => { if (mode === "online") hostStart(); else startCpuCountdown(); };
+$("cSetupBtn").onclick = () => { if (mode === "online") toLobby(); else toCpuSetup(); };
 document.querySelectorAll("#lvChips .chip").forEach(b => b.onclick = () => setLevel(Number(b.dataset.lv)));
-document.querySelectorAll(".fmt").forEach(b => b.onclick = () => setFmt(b.dataset.fmt));
+document.querySelectorAll("#cready .fmt").forEach(b => b.onclick = () => setFmt(b.dataset.fmt));
+
+// オンライン
+$("goOnline").onclick = goOnline;
+$("oCreate").onclick = createRoomUI;
+$("oJoin").onclick = openJoin;
+$("oBack").onclick = toMenu;
+$("jBack").onclick = () => show("omenu");
+$("joinForm").addEventListener("submit", joinRoomUI);
+$("jCode").addEventListener("input", () => { $("jCode").value = $("jCode").value.replace(/\D/g, "").slice(0, 6); });
+$("lLeave").onclick = leaveRoom;
+$("lStart").onclick = hostStart;
+$("lCopy").onclick = async () => {
+  try { await navigator.clipboard.writeText(roomCode || ""); notify("コードをコピーしました"); }
+  catch (e) { notify("コピーできませんでした。コードを直接お伝えください。"); }
+};
+document.querySelectorAll(".ofmt").forEach(b => b.onclick = () => {
+  if (myRole !== "host" || !roomCode) return;
+  window.TWNet.setFmt(roomCode, b.dataset.ofmt).catch(e => notify(netError(e)));
+});
 
 resetStats();
 renderSetup();
@@ -1080,33 +1519,29 @@ renderAcct();
 show("menu");
 </script>
 
-<!-- ===== Firebase Authentication ===== -->
+<!-- ===== Firebase（アカウント＋オンライン対戦）===== -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
-  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInAnonymously,
   signOut, onAuthStateChanged, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getDatabase, ref, get, set, remove, onValue, onDisconnect, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-// ★★★ ここをFirebaseコンソールでコピーした設定に書き換えてください ★★★
-const firebaseConfig = {
-  apiKey: "AIzaSyBBMVCRqCP-18qeROxWFrU-hDyCLm4r6CM",
-  authDomain: "type-wars-b4235.firebaseapp.com",
-  projectId: "type-wars-b4235",
-  storageBucket: "type-wars-b4235.firebasestorage.app",
-  messagingSenderId: "1074453253752",
-  appId: "1:1074453253752:web:45e6fae0635d68079fa78d"
-};
-
-const configured = !String(firebaseConfig.apiKey).startsWith("YOUR_");
+const cfg = window.TW_FIREBASE_CONFIG || {};
+const configured = !!cfg.apiKey && !String(cfg.apiKey).startsWith("YOUR_");
 
 if (!configured) {
-  // 設定が未入力のときは、ゲームだけ動かす（ログインは使えない）
+  // 設定が未入力のときは、ゲームだけ動かす（ログイン・オンライン対戦は使えない）
   window.TWAuth = { configured: false };
+  window.TWNet = { configured: false };
 } else {
-  const app = initializeApp(firebaseConfig);
+  const app = initializeApp(cfg);
   const auth = getAuth(app);
 
+  /* ---------- アカウント ---------- */
   // アカウント名 → Firebase用の内部メールアドレス（実際にメールは送られません）
   const toEmail = name => name.toLowerCase() + "@typewars.example.com";
 
@@ -1115,7 +1550,6 @@ if (!configured) {
     async signUp(name, pw){
       const cred = await createUserWithEmailAndPassword(auth, toEmail(name), pw);
       await updateProfile(cred.user, { displayName: name });
-      // 表示名の設定後に、画面へ最新の状態を伝える
       if (window.TWAuthChanged) window.TWAuthChanged(auth.currentUser);
       return cred.user;
     },
@@ -1125,12 +1559,92 @@ if (!configured) {
     },
     signOut(){ return signOut(auth); }
   };
-
-  // ログイン・ログアウト・ページ再読み込み時の状態を受け取る
   onAuthStateChanged(auth, user => {
     window.TWUser = user;
     if (window.TWAuthChanged) window.TWAuthChanged(user);
   });
+
+  /* ---------- オンライン対戦（Realtime Database）---------- */
+  const hasUrl = cfg.databaseURL && !String(cfg.databaseURL).startsWith("YOUR_");
+  let db = null;
+  const getDb = () => db || (db = hasUrl ? getDatabase(app, cfg.databaseURL) : getDatabase(app));
+  const roomRef = code => ref(getDb(), "rooms/" + code);
+  const timeout = (p, ms = 10000) => Promise.race([
+    p, new Promise((_, rej) => setTimeout(() => rej({ code: "net/timeout" }), ms))
+  ]);
+
+  // 接続が切れたときに、自動で片づける仕組み
+  let ods = [];
+  const arm = r => { const od = onDisconnect(r); od.remove().catch(() => {}); ods.push(od); };
+  const disarm = async () => {
+    const list = ods; ods = [];
+    await Promise.all(list.map(o => o.cancel().catch(() => {})));
+  };
+  // ゲストは匿名ログインで参加する
+  const ready = async () => {
+    if (auth.authStateReady) await auth.authStateReady();
+    if (!auth.currentUser) await signInAnonymously(auth);
+    return auth.currentUser.uid;
+  };
+  const blank = (uid, name) => ({ uid, name, hit: 0, miss: 0, done: false, r: 0, wi: -1, ty: "" });
+
+  window.TWNet = {
+    configured: true,
+
+    async createRoom(name){
+      const uid = await ready();
+      for (let i = 0; i < 6; i++) {
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const r = roomRef(code);
+        if ((await timeout(get(r))).exists()) continue;
+        await timeout(set(r, { hostUid: uid, round: 0, host: blank(uid, name), createdAt: serverTimestamp() }));
+        await disarm();
+        arm(r);   // ホストが切断したらルームを消す
+        return code;
+      }
+      throw { code: "room/code-failed" };
+    },
+
+    async joinRoom(code, name){
+      const uid = await ready();
+      const snap = await timeout(get(roomRef(code)));
+      if (!snap.exists()) throw { code: "room/not-found" };
+      const v = snap.val();
+      if (v.hostUid === uid) throw { code: "room/own" };
+      if (v.guestUid && v.guestUid !== uid) throw { code: "room/full" };
+      const uidRef = ref(getDb(), "rooms/" + code + "/guestUid");
+      const guestRef = ref(getDb(), "rooms/" + code + "/guest");
+      if (v.guestUid !== uid) {
+        try { await timeout(set(uidRef, uid)); }
+        catch (e) {
+          if (/PERMISSION_DENIED/i.test(String((e && e.code) || "") + String((e && e.message) || ""))) throw { code: "room/full" };
+          throw e;
+        }
+      }
+      await timeout(set(guestRef, blank(uid, name)));
+      await disarm();
+      arm(guestRef); arm(uidRef);   // ゲストが切断したら席を空ける
+    },
+
+    watch(code, cb){
+      return onValue(roomRef(code), s => cb(s.val()), err => console.warn(err));
+    },
+    setFmt(code, f){ return set(ref(getDb(), "rooms/" + code + "/fmt"), f); },
+    startRound(code, n){ return set(ref(getDb(), "rooms/" + code + "/round"), n); },
+    putMe(code, role, data){
+      data.uid = auth.currentUser.uid;
+      return set(ref(getDb(), "rooms/" + code + "/" + role), data);
+    },
+    async leave(code, role){
+      await disarm();
+      if (role === "host") {
+        await remove(roomRef(code));
+      } else {
+        await remove(ref(getDb(), "rooms/" + code + "/guest"));
+        await remove(ref(getDb(), "rooms/" + code + "/guestUid"));
+      }
+    }
+  };
 }
 </script>
 </body>
