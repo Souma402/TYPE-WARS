@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TYPE-WARS ver.1.2.0</title>
+<title>TYPE-WARS</title>
 <script>
 // ★★★ Firebaseの設定（ここだけ書き換えてください）★★★
 window.TW_FIREBASE_CONFIG = {
@@ -109,7 +109,7 @@ body{
 }
 
 /* ---------- メニュー ---------- */
-#menu{justify-content:center; gap:clamp(28px,7vh,72px)}
+#menu{justify-content:safe center; gap:clamp(18px,4.5vh,52px); overflow-y:auto}
 .logo{text-align:center}
 .logo h1{
   margin:0; font-family:var(--disp); font-weight:800; line-height:1;
@@ -140,6 +140,23 @@ body{
 .slab .d{position:relative; color:var(--dim); font-size:clamp(.78rem,1.6vh,.95rem)}
 .slab:disabled{cursor:not-allowed; opacity:.55}
 
+/* ---------- レベル・XP ---------- */
+.lvbox{align-self:center; width:min(100%,420px); text-align:left}
+.lvrow{display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:8px}
+.lvnum{font-family:var(--disp); font-weight:800; font-size:clamp(1.1rem,2.8vh,1.6rem); color:var(--acc)}
+.lvxp{color:var(--dim); font-weight:700; font-size:clamp(.72rem,1.5vh,.88rem); text-align:right}
+.xpbar{height:8px; border-radius:99px; background:var(--line); overflow:hidden}
+.xpbar i{
+  display:block; height:100%; width:100%; background:var(--ok);
+  transform-origin:left; transform:scaleX(0); transition:transform .8s cubic-bezier(.2,.8,.2,1);
+}
+.xpbox{width:min(100%,420px); text-align:left; display:flex; flex-direction:column; gap:8px}
+.xprow{display:flex; justify-content:space-between; align-items:baseline; gap:12px}
+.xpgain{font-family:var(--disp); font-weight:800; font-size:clamp(1.1rem,3vh,1.7rem); color:var(--ok)}
+.xplv{font-weight:900; font-size:clamp(.82rem,1.8vh,1rem); color:var(--tx); text-align:right}
+.xpbox.up .xplv{color:var(--acc2)}
+.xpnote{color:var(--dim); font-weight:700; font-size:clamp(.72rem,1.5vh,.88rem); line-height:1.5; min-height:1.2em}
+
 /* ---------- 時間・スコア・ミス ---------- */
 .hud{display:grid; grid-template-columns:repeat(3,1fr); align-items:end}
 .hud .m:nth-child(2){text-align:center}
@@ -159,7 +176,7 @@ body{
   padding:clamp(18px,4vh,48px);
 }
 .pane{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(12px,2.6vh,28px); text-align:center; width:100%}
-#omenu,#ojoin,#olobby{justify-content:safe center; overflow-y:auto}
+#omenu,#ojoin,#olobby,#result,#cresult{justify-content:safe center; overflow-y:auto}
 .title{font-family:var(--disp); font-weight:800; font-size:clamp(1.5rem,min(4.4vw,6vh),2.8rem); line-height:1.2}
 .lead{color:var(--dim); font-weight:500; font-size:clamp(.85rem,min(2vw,2.2vh),1.1rem); letter-spacing:.06em}
 .lead.small{font-size:clamp(.72rem,1.5vh,.88rem); margin-top:-.8em}
@@ -274,7 +291,6 @@ body{
   .slabs{grid-template-columns:1fr}
   .slab{min-height:clamp(70px,14vh,120px); padding:14px 20px}
   .slab::after{font-size:4.5rem}
-  #menu{gap:clamp(18px,4vh,36px)}
   .fmts{grid-template-columns:1fr}
   .side{padding:12px 10px; border-radius:18px}
 }
@@ -285,7 +301,7 @@ body{
 @media (prefers-reduced-motion:reduce){
   .count{animation:none} .stage.miss{animation:none; border-color:var(--ng)}
   .side.miss{animation:none; border-color:var(--ng)} .side.hurt{animation:none}
-  .slab,.btn,.meter i{transition:none}
+  .slab,.btn,.meter i,.xpbar i{transition:none}
 }
 </style>
 </head>
@@ -301,6 +317,10 @@ body{
     <h1>TYPE<i>-</i>WARS</h1>
     <p>タイピングで勝負しよう</p>
   </header>
+  <div class="lvbox" id="lvbox">
+    <div class="lvrow"><span class="lvnum" id="lvNum">ゲスト</span><span class="lvxp" id="lvXp"></span></div>
+    <div class="xpbar"><i id="lvBar"></i></div>
+  </div>
   <div class="slabs">
     <button class="slab main" id="goAttack" data-deco="打">
       <span class="t">スコアアタック</span><span class="d">60秒で最高スコアを狙う</span>
@@ -348,6 +368,11 @@ body{
         <div>正確率<b><span id="rAcc">0</span>%</b></div>
         <div>速度<b><span id="rKps">0</span> 打/秒</b></div>
         <div>ベスト<b><span id="rBest">0</span> 点</b></div>
+      </div>
+      <div class="xpbox" id="xpA" hidden>
+        <div class="xprow"><span class="xpgain"></span><span class="xplv"></span></div>
+        <div class="xpbar"><i></i></div>
+        <div class="xpnote"></div>
       </div>
       <div class="btns">
         <button class="btn" id="retryBtn">もう一度（Enter）</button>
@@ -406,6 +431,11 @@ body{
         <div class="p"><span>あなた</span><b id="rpMain">0</b><small id="rpSub"></small></div>
         <div class="mid">VS</div>
         <div class="p"><span id="rcName">CPU</span><b id="rcMain">0</b><small id="rcSub"></small></div>
+      </div>
+      <div class="xpbox" id="xpB" hidden>
+        <div class="xprow"><span class="xpgain"></span><span class="xplv"></span></div>
+        <div class="xpbar"><i></i></div>
+        <div class="xpnote"></div>
       </div>
       <div class="lead small" id="cWaitNote"></div>
       <div class="btns">
@@ -664,6 +694,33 @@ const FMT = {
   battle:{name:"バトル形式", time:BATTLE_TIME}
 };
 
+// ===== レベル・XPの設定 =====
+// ・スコアアタック系：XP = スコア − ミス×2
+// ・バトル形式（勝利）：XP = 150 − ミス×2
+// ・バトル形式（敗北・引き分け）：XP = 与えたダメージ − ミス×2
+const MAX_LV = 100;             // 最大レベル
+const XP_MISS = 2;              // ミス1回あたりのXP減点
+const XP_WIN_BASE = 150;        // バトル形式で勝ったときの基本XP
+const XP_MAX_GAIN = 1000;       // 1回の対戦で得られるXPの上限（不正防止）
+// レベルL → L+1 に必要なXP ＝ XP_BASE × L^XP_POW + XP_ADD（5刻みに丸める）
+const XP_BASE = 10, XP_POW = 1.6, XP_ADD = 100;
+const needXp = L => Math.round((XP_BASE * Math.pow(L, XP_POW) + XP_ADD) / 5) * 5;
+const CUM = [0, 0];             // CUM[L] = レベルLに到達するのに必要な合計XP
+for (let L = 1; L < MAX_LV; L++) CUM[L + 1] = CUM[L] + needXp(L);
+const num = n => Math.round(n).toLocaleString("ja-JP");
+
+// 合計XPから、レベルと進み具合を求める
+function levelInfo(xp){
+  xp = Math.max(0, Math.floor(xp || 0));
+  let lv = 1;
+  while (lv < MAX_LV && xp >= CUM[lv + 1]) lv++;
+  const max = lv >= MAX_LV;
+  const base = CUM[lv];
+  const span = max ? 1 : CUM[lv + 1] - base;
+  const cur = max ? 0 : xp - base;
+  return { lv, max, cur, need: max ? 0 : span, frac: max ? 1 : cur / span, total: xp };
+}
+
 // ===== かな → ローマ字（複数の打ち方）=====
 const K = {};
 ("あ a|い i|う u|え e|お o|か ka|き ki|く ku|け ke|こ ko|さ sa|す su|せ se|そ so|た ta|て te|と to|" +
@@ -864,6 +921,82 @@ function notify(msg){
 }
 
 /* =========================================================
+   レベル・XP
+   ========================================================= */
+// 合計XPの状態：guest（ゲスト）/ loading / ok / error
+let xpState = {status:"guest", xp:0};
+window.TWXpChanged = (status, xp) => { xpState = {status, xp: xp || 0}; renderLvBox(); };
+
+function setBar(i, frac, anim){
+  i.style.transition = anim ? "" : "none";
+  i.style.transform = "scaleX(" + Math.max(0, Math.min(1, frac)) + ")";
+  if (!anim) void i.offsetWidth;
+}
+function renderLvBox(){
+  const s = xpState, n = $("lvNum"), x = $("lvXp"), b = $("lvBar");
+  if (s.status === "ok") {
+    const L = levelInfo(s.xp);
+    n.textContent = "Lv." + L.lv;
+    x.textContent = L.max ? "MAX（合計 " + num(s.xp) + " XP）" : "XP " + num(L.cur) + " / " + num(L.need);
+    setBar(b, L.frac, true);
+  } else if (s.status === "loading") {
+    n.textContent = "Lv.-"; x.textContent = "読み込み中…"; setBar(b, 0, true);
+  } else if (s.status === "error") {
+    n.textContent = "Lv.-"; x.textContent = "XPを読み込めません"; setBar(b, 0, true);
+  } else {
+    n.textContent = "ゲスト"; x.textContent = "ログインするとXPが貯まります"; setBar(b, 0, true);
+  }
+}
+
+let grantSeq = 0;
+// 対戦結果のXPを加算して、結果画面に表示する
+async function grantXp(boxId, rawGain){
+  const box = $(boxId);
+  const gainEl = box.querySelector(".xpgain"), lvEl = box.querySelector(".xplv"),
+        barEl = box.querySelector(".xpbar"), barI = barEl.firstElementChild, noteEl = box.querySelector(".xpnote");
+  const gain = Math.min(XP_MAX_GAIN, Math.max(0, Math.floor(rawGain)));
+  const token = String(++grantSeq);
+  box.dataset.t = token; box.hidden = false; box.classList.remove("up");
+  gainEl.textContent = "+" + num(gain) + " XP";
+  lvEl.textContent = ""; noteEl.textContent = ""; barEl.hidden = true;
+
+  if (!currentUser) { noteEl.textContent = "ゲストのためXPは保存されません。ログインするとXPが貯まってレベルが上がります。"; return; }
+  if (gain === 0) { noteEl.textContent = "ミスが多いとXPが減ります。次はミスを減らしてみましょう。"; return; }
+
+  lvEl.textContent = "保存中…";
+  let after;
+  try {
+    if (!window.TWNet || !window.TWNet.configured) throw new Error("not configured");
+    after = await window.TWNet.addXp(gain);
+    if (typeof after !== "number") throw new Error("no result");
+  } catch (e) {
+    console.warn(e);
+    if (box.dataset.t !== token) return;
+    lvEl.textContent = "";
+    noteEl.textContent = "XPを保存できませんでした。Realtime Databaseのルール（users）を確認してください。";
+    return;
+  }
+  if (box.dataset.t !== token) return;
+  const b = levelInfo(after - gain), a = levelInfo(after);
+  const up = a.lv > b.lv;
+  barEl.hidden = false;
+  if (up) { box.classList.add("up"); lvEl.textContent = "LEVEL UP!  Lv." + b.lv + " → Lv." + a.lv; }
+  else lvEl.textContent = "Lv." + a.lv;
+  noteEl.textContent = a.max ? "最大レベルに到達しました！" : "次のレベルまで あと " + num(a.need - a.cur) + " XP";
+  setBar(barI, b.frac, false);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (box.dataset.t !== token) return;
+    if (up) {
+      setBar(barI, 1, true);
+      setTimeout(() => {
+        if (box.dataset.t !== token) return;
+        setBar(barI, 0, false); setBar(barI, a.frac, true);
+      }, 900);
+    } else setBar(barI, a.frac, true);
+  }));
+}
+
+/* =========================================================
    スコアアタック（1文字ごとに得点）
    ========================================================= */
 const me = new Typer();
@@ -903,8 +1036,7 @@ function finish(){
   el.rScore.textContent = score; el.rAcc.textContent = acc; el.rKps.textContent = kps; el.rBest.textContent = best;
   el.hud.classList.remove("low"); el.barWrap.classList.remove("low");
   show("result");
-  // ★ ここに後でFirebaseへスコア送信処理を追加します（例: saveScore(score)）
-  //   ログイン中のユーザーは currentUser で分かります（ゲストのときは null）
+  grantXp("xpA", score - miss * XP_MISS);     // XP = スコア − ミス×2
 }
 function attackKey(e){
   if (e.repeat) return;
@@ -966,6 +1098,14 @@ function judge(){
   }
   return P.score > C.score ? "win" : P.score < C.score ? "lose" : "draw";
 }
+// 対戦で得られるXP
+function xpGainVersus(res){
+  if (gfmt === "battle") {
+    if (res === "win") return XP_WIN_BASE - P.miss * XP_MISS;                                   // 勝利：150 − ミス×2
+    return Math.min(P.hit * CHAR_DAMAGE, BATTLE_HP) - P.miss * XP_MISS;                          // 敗北：与えたダメージ − ミス×2
+  }
+  return P.score - P.miss * XP_MISS;                                                             // スコアアタック形式：スコア − ミス×2
+}
 function updateResultButtons(){
   const on = (mode === "online"), host = (myRole === "host");
   const rb = $("cRetryBtn");
@@ -989,6 +1129,7 @@ function showResultUI(res, sub, oppLabel){
   el.chud.classList.remove("low"); el.cBarWrap.classList.remove("low");
   updateResultButtons();
   show("cresult");
+  grantXp("xpB", xpGainVersus(res));
   if (mode === "online") checkRoundStart();
 }
 
@@ -1080,6 +1221,7 @@ function cpuLoop(){
   cpuTimer = setTimeout(cpuLoop, cpuDelay(L) + extra);
 }
 function endCpu(){
+  if (state !== "cplaying") return;
   stopTimers();
   const L = LV[level];
   showResultUI(judge(), "CPU Lv." + level + "「" + L.name + "」 ／ " + FMT[gfmt].name, "CPU Lv." + level);
@@ -1516,10 +1658,11 @@ document.querySelectorAll(".ofmt").forEach(b => b.onclick = () => {
 resetStats();
 renderSetup();
 renderAcct();
+renderLvBox();
 show("menu");
 </script>
 
-<!-- ===== Firebase（アカウント＋オンライン対戦）===== -->
+<!-- ===== Firebase（アカウント＋オンライン対戦＋XP）===== -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
@@ -1527,19 +1670,28 @@ import {
   signOut, onAuthStateChanged, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  getDatabase, ref, get, set, remove, onValue, onDisconnect, serverTimestamp
+  getDatabase, ref, get, set, remove, onValue, onDisconnect, serverTimestamp, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const cfg = window.TW_FIREBASE_CONFIG || {};
 const configured = !!cfg.apiKey && !String(cfg.apiKey).startsWith("YOUR_");
 
 if (!configured) {
-  // 設定が未入力のときは、ゲームだけ動かす（ログイン・オンライン対戦は使えない）
+  // 設定が未入力のときは、ゲームだけ動かす（ログイン・オンライン対戦・XP保存は使えない）
   window.TWAuth = { configured: false };
   window.TWNet = { configured: false };
 } else {
   const app = initializeApp(cfg);
   const auth = getAuth(app);
+
+  /* ---------- データベースの準備 ---------- */
+  const hasUrl = cfg.databaseURL && !String(cfg.databaseURL).startsWith("YOUR_");
+  let db = null;
+  const getDb = () => db || (db = hasUrl ? getDatabase(app, cfg.databaseURL) : getDatabase(app));
+  const roomRef = code => ref(getDb(), "rooms/" + code);
+  const timeout = (p, ms = 10000) => Promise.race([
+    p, new Promise((_, rej) => setTimeout(() => rej({ code: "net/timeout" }), ms))
+  ]);
 
   /* ---------- アカウント ---------- */
   // アカウント名 → Firebase用の内部メールアドレス（実際にメールは送られません）
@@ -1559,20 +1711,30 @@ if (!configured) {
     },
     signOut(){ return signOut(auth); }
   };
+
+  /* ---------- XP（ログインしているアカウントごとに保存）---------- */
+  let xpUnsub = null, xpUid = null;
+  function syncXp(user){
+    const uid = (user && !user.isAnonymous) ? user.uid : null;
+    if (uid === xpUid) return;
+    xpUid = uid;
+    if (xpUnsub) { xpUnsub(); xpUnsub = null; }
+    const cb = window.TWXpChanged || (() => {});
+    if (!uid) { cb("guest", 0); return; }
+    cb("loading", 0);
+    try {
+      xpUnsub = onValue(ref(getDb(), "users/" + uid + "/xp"),
+        s => cb("ok", Number(s.val()) || 0),
+        err => { console.warn(err); cb("error", 0); });
+    } catch (e) { console.warn(e); cb("error", 0); }
+  }
   onAuthStateChanged(auth, user => {
     window.TWUser = user;
     if (window.TWAuthChanged) window.TWAuthChanged(user);
+    syncXp(user);
   });
 
   /* ---------- オンライン対戦（Realtime Database）---------- */
-  const hasUrl = cfg.databaseURL && !String(cfg.databaseURL).startsWith("YOUR_");
-  let db = null;
-  const getDb = () => db || (db = hasUrl ? getDatabase(app, cfg.databaseURL) : getDatabase(app));
-  const roomRef = code => ref(getDb(), "rooms/" + code);
-  const timeout = (p, ms = 10000) => Promise.race([
-    p, new Promise((_, rej) => setTimeout(() => rej({ code: "net/timeout" }), ms))
-  ]);
-
   // 接続が切れたときに、自動で片づける仕組み
   let ods = [];
   const arm = r => { const od = onDisconnect(r); od.remove().catch(() => {}); ods.push(od); };
@@ -1590,6 +1752,16 @@ if (!configured) {
 
   window.TWNet = {
     configured: true,
+
+    // XPを加算して、加算後の合計XPを返す
+    async addXp(gain){
+      const u = auth.currentUser;
+      if (!u || u.isAnonymous) return null;
+      const r = ref(getDb(), "users/" + u.uid + "/xp");
+      const res = await timeout(runTransaction(r, cur => (Number(cur) || 0) + gain), 15000);
+      if (!res.committed) throw { code: "xp/not-committed" };
+      return Number(res.snapshot.val()) || 0;
+    },
 
     async createRoom(name){
       const uid = await ready();
