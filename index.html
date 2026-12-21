@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TYPE-WARS ver.1.3.0</title>
+<title>TYPE-WARS v1.4.0</title>
 <script>
 // ★★★ Firebaseの設定（ここだけ書き換えてください）★★★
 window.TW_FIREBASE_CONFIG = {
@@ -22,7 +22,7 @@ window.TW_FIREBASE_CONFIG = {
 <style>
 :root{
   --bg:#0d1018; --tx:#ece9e2; --dim:#8c92a4; --line:rgba(255,255,255,.1);
-  --acc:#9ad0ff; --acc2:#ffb79a; --ok:#8be0b0; --ng:#ff7a7a;
+  --acc:#9ad0ff; --acc2:#ffb79a; --acc3:#e8c46a; --ok:#8be0b0; --ng:#ff7a7a;
   --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
   --disp:"Unbounded","Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
@@ -56,8 +56,10 @@ body{
 .btn:disabled{opacity:.45; cursor:not-allowed; transform:none; box-shadow:none}
 .btn.sub{background:transparent; color:var(--tx); border-color:var(--line)}
 .btn.sub:hover{background:rgba(255,255,255,.06); box-shadow:none}
+.btn.gold{background:var(--acc3)}
+.btn.gold:hover{box-shadow:0 8px 24px rgba(232,196,106,.28)}
 .btn.small{padding:.5em 1.1em; font-size:clamp(.75rem,1.6vh,.9rem)}
-.btn:focus-visible,.slab:focus-visible,.chip:focus-visible,.fmt:focus-visible,.acct-btn:focus-visible,.tab:focus-visible{outline:2px solid var(--acc); outline-offset:4px}
+.btn:focus-visible,.slab:focus-visible,.chip:focus-visible,.fmt:focus-visible,.acct-btn:focus-visible,.tab:focus-visible,.evcard:focus-visible{outline:2px solid var(--acc); outline-offset:4px}
 
 /* ---------- アカウント（メニュー右上） ---------- */
 .acct{
@@ -109,7 +111,7 @@ body{
 }
 
 /* ---------- メニュー ---------- */
-#menu{justify-content:safe center; gap:clamp(18px,4.5vh,52px); overflow-y:auto}
+#menu{max-width:1280px; justify-content:safe center; gap:clamp(18px,4.5vh,52px); overflow-y:auto}
 .logo{text-align:center}
 .logo h1{
   margin:0; font-family:var(--disp); font-weight:800; line-height:1;
@@ -117,11 +119,11 @@ body{
 }
 .logo h1 i{font-style:normal; color:var(--acc)}
 .logo p{margin:clamp(10px,2vh,20px) 0 0; color:var(--dim); font-size:clamp(.85rem,1.8vh,1.05rem); letter-spacing:.12em}
-.slabs{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(14px,2vw,28px)}
+.slabs{display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(12px,1.6vw,24px)}
 .slab{
   position:relative; overflow:hidden; text-align:left; font:inherit; color:var(--tx); cursor:pointer;
   display:flex; flex-direction:column; justify-content:flex-end; gap:.5em;
-  min-height:clamp(150px,30vh,260px); padding:clamp(18px,2.4vw,32px);
+  min-height:clamp(150px,30vh,260px); padding:clamp(16px,2vw,28px);
   background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:24px;
   transition:transform .2s, border-color .2s, background .2s;
 }
@@ -131,13 +133,15 @@ body{
 .slab.warm:not(:disabled):hover{border-color:rgba(255,183,154,.8)}
 .slab.cool{background:linear-gradient(160deg, rgba(139,224,176,.18), rgba(139,224,176,.04)); border-color:rgba(139,224,176,.4)}
 .slab.cool:not(:disabled):hover{border-color:rgba(139,224,176,.85)}
+.slab.gold{background:linear-gradient(160deg, rgba(232,196,106,.2), rgba(232,196,106,.04)); border-color:rgba(232,196,106,.42)}
+.slab.gold:not(:disabled):hover{border-color:rgba(232,196,106,.9)}
 .slab::after{
   content:attr(data-deco); position:absolute; right:.06em; bottom:-.12em;
-  font-family:var(--disp); font-weight:800; font-size:clamp(5rem,min(14vw,24vh),9rem); line-height:1;
+  font-family:var(--disp); font-weight:800; font-size:clamp(5rem,min(11vw,24vh),9rem); line-height:1;
   color:transparent; -webkit-text-stroke:1.5px rgba(255,255,255,.13); pointer-events:none;
 }
-.slab .t{position:relative; font-weight:900; font-size:clamp(1.1rem,min(2.2vw,3vh),1.6rem)}
-.slab .d{position:relative; color:var(--dim); font-size:clamp(.78rem,1.6vh,.95rem)}
+.slab .t{position:relative; font-weight:900; font-size:clamp(1.05rem,min(1.9vw,3vh),1.5rem)}
+.slab .d{position:relative; color:var(--dim); font-size:clamp(.76rem,1.5vh,.92rem); line-height:1.5}
 .slab:disabled{cursor:not-allowed; opacity:.55}
 
 /* ---------- レベル・XP ---------- */
@@ -246,6 +250,41 @@ body{
 .pl.wait b{color:var(--dim); font-weight:500}
 .players .mid{align-self:center; font-family:var(--disp); font-weight:800; color:var(--dim)}
 
+/* ---------- イベント ---------- */
+#elist,#edetail{justify-content:flex-start; align-items:stretch; text-align:left; overflow:hidden}
+.evhead{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.evhead .title{color:var(--acc3)}
+.evcount{color:var(--dim); font-weight:700; font-size:clamp(.78rem,1.6vh,.95rem)}
+.evlist{
+  flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:clamp(10px,1.6vh,16px);
+  padding:2px;
+}
+.evcard{
+  text-align:left; font:inherit; color:var(--tx); cursor:pointer; width:100%;
+  display:flex; flex-direction:column; gap:.45em; padding:clamp(14px,2.2vh,22px) clamp(16px,2vw,26px);
+  border-radius:20px; border:1px solid rgba(232,196,106,.3);
+  background:linear-gradient(160deg, rgba(232,196,106,.12), rgba(232,196,106,.03));
+  transition:transform .15s, border-color .15s;
+}
+.evcard:hover{transform:translateY(-3px); border-color:rgba(232,196,106,.8)}
+.evtop{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.evtag{background:var(--acc3); color:#0d1018; font-weight:900; font-size:.72rem; padding:.15em .8em; border-radius:99px}
+.evper{color:var(--dim); font-weight:700; font-size:clamp(.72rem,1.5vh,.86rem)}
+.evtitle{font-weight:900; font-size:clamp(1.05rem,2.6vh,1.4rem)}
+.evsum{color:var(--dim); font-size:clamp(.78rem,1.6vh,.95rem); line-height:1.6}
+.evempty{
+  margin:auto; text-align:center; display:flex; flex-direction:column; gap:.6em; padding:clamp(20px,6vh,60px) 0;
+}
+.evempty b{font-weight:900; font-size:clamp(1rem,2.6vh,1.35rem)}
+.evempty span{color:var(--dim); font-size:clamp(.78rem,1.6vh,.95rem)}
+.evbody{flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:clamp(12px,2vh,20px); padding-right:4px}
+.evbody h3{margin:0 0 .4em; color:var(--acc3); font-weight:900; font-size:clamp(.82rem,1.7vh,1rem); letter-spacing:.06em}
+.evbody p,.evbody li{margin:0; font-size:clamp(.85rem,1.9vh,1.05rem); line-height:1.8}
+.evbody p{white-space:pre-line}
+.evbody ul{margin:0; padding-left:1.3em}
+.evbody .dtitle{font-family:var(--body); font-weight:900; font-size:clamp(1.3rem,3.6vh,2.2rem); line-height:1.3; margin:0}
+.evfoot{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-top:clamp(8px,1.6vh,16px)}
+
 /* ---------- 対戦画面（左：自分／右：相手） ---------- */
 .duel{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,2vw,24px)}
 .side{
@@ -287,9 +326,12 @@ body{
 .vs .p small{color:var(--dim); font-size:clamp(.72rem,1.5vh,.88rem)}
 .vs .mid{font-family:var(--disp); font-weight:800; color:var(--dim); font-size:clamp(.9rem,2vh,1.2rem)}
 
+@media (max-width:1000px){
+  .slabs{grid-template-columns:repeat(2,1fr)}
+}
 @media (max-width:760px){
   .slabs{grid-template-columns:1fr}
-  .slab{min-height:clamp(70px,14vh,120px); padding:14px 20px}
+  .slab{min-height:clamp(64px,12vh,110px); padding:14px 20px}
   .slab::after{font-size:4.5rem}
   .fmts{grid-template-columns:1fr}
   .side{padding:12px 10px; border-radius:18px}
@@ -301,7 +343,7 @@ body{
 @media (prefers-reduced-motion:reduce){
   .count{animation:none} .stage.miss{animation:none; border-color:var(--ng)}
   .side.miss{animation:none; border-color:var(--ng)} .side.hurt{animation:none}
-  .slab,.btn,.meter i,.xpbar i{transition:none}
+  .slab,.btn,.meter i,.xpbar i,.evcard{transition:none}
 }
 </style>
 </head>
@@ -330,6 +372,9 @@ body{
     </button>
     <button class="slab cool" id="goOnline" data-deco="NET">
       <span class="t">オンライン対戦</span><span class="d">ルームを作って友達と勝負</span>
+    </button>
+    <button class="slab gold" id="goEvents" data-deco="祭">
+      <span class="t">イベント</span><span class="d">期間限定のイベントに挑戦</span>
     </button>
   </div>
 </section>
@@ -529,6 +574,38 @@ body{
   <p class="hint" id="ohint"></p>
 </section>
 
+<!-- イベント（一覧・詳細）。オンライン通信は使いません -->
+<section id="events" class="screen" hidden>
+  <div class="stage">
+    <!-- 一覧 -->
+    <div class="pane" id="elist">
+      <div class="evhead">
+        <div class="title">イベント</div>
+        <div class="evcount" id="evCount"></div>
+      </div>
+      <div class="evlist" id="evList"></div>
+      <div class="btns" style="justify-content:flex-start;margin-top:0">
+        <button class="btn sub" id="evBack" type="button">メニューへ（Esc）</button>
+      </div>
+    </div>
+    <!-- 詳細 -->
+    <div class="pane" id="edetail" hidden>
+      <div class="evbody">
+        <div class="evtop"><span class="evtag" id="dTag" hidden></span><span class="evper" id="dPeriod"></span></div>
+        <h2 class="dtitle" id="dTitle"></h2>
+        <div id="dDescBox"><h3>イベント内容</h3><p id="dDesc"></p></div>
+        <div id="dRulesBox"><h3>ルール</h3><ul id="dRules"></ul></div>
+        <div id="dRewardBox"><h3>報酬</h3><p id="dReward"></p></div>
+      </div>
+      <div class="evfoot">
+        <button class="btn sub" id="dBack" type="button">一覧へ戻る（Esc）</button>
+        <button class="btn gold" id="dGo" type="button">挑戦する（Enter）</button>
+      </div>
+    </div>
+  </div>
+  <p class="hint" id="evhint"></p>
+</section>
+
 <!-- 新規登録・ログイン画面 -->
 <div class="modal" id="authModal" hidden role="dialog" aria-modal="true" aria-label="新規登録・ログイン">
   <div class="card">
@@ -673,6 +750,24 @@ const WORDS = WORDS_TEXT.split(/\s+/).filter(Boolean).map(s => {
   const i = s.indexOf(":");
   return i < 0 ? [s, s] : [s.slice(0, i), s.slice(i + 1)];
 });
+
+// ===== イベント一覧 =====
+// ここにイベントを追加・削除します（今は1つもありません）。
+// 書き方の例（// を外して、{ } の中身を書き換えます）：
+//   {
+//     id: "event1",                  // 他と重ならない名前（必須）
+//     title: "イベント名",
+//     tag: "期間限定",               // 小さな札（省略可）
+//     summary: "一覧に出る短い説明",
+//     desc: "詳細画面に出る説明文",
+//     rules: ["ルール1", "ルール2"], // 省略可
+//     reward: "報酬の説明",          // 省略可
+//     from: "2026-12-24",            // 開始日（省略可）
+//     to: "2026-12-31"               // 終了日（省略可）
+//   },
+// from / to を書かなければ、常時開催になります。期間外のイベントは一覧に出ません。
+const EVENTS = [
+];
 
 // ===== ゲーム設定（数字を変えると調整できます）=====
 const TIME_LIMIT = 60;          // スコアアタックの制限時間（秒）
@@ -826,14 +921,14 @@ function setWord(t, E){
 
 // ===== 画面管理 =====
 const $ = id => document.getElementById(id);
-const el = {menu:$("menu"),attack:$("attack"),cpu:$("cpu"),online:$("online"),
-  omenu:$("omenu"),ojoin:$("ojoin"),olobby:$("olobby"),
+const el = {menu:$("menu"),attack:$("attack"),cpu:$("cpu"),online:$("online"),events:$("events"),
+  omenu:$("omenu"),ojoin:$("ojoin"),olobby:$("olobby"),elist:$("elist"),edetail:$("edetail"),
   hud:$("hud"),time:$("time"),score:$("score"),miss:$("miss"),bar:$("bar"),barWrap:$("barWrap"),stage:$("stage"),
   ready:$("ready"),countdown:$("countdown"),countNum:$("countNum"),play:$("play"),result:$("result"),
   hint:$("hint"),wcount:$("wcount"),rScore:$("rScore"),rAcc:$("rAcc"),rKps:$("rKps"),rBest:$("rBest"),
   chud:$("chud"),cBarWrap:$("cBarWrap"),cBar:$("cBar"),cTime:$("cTime"),cFmt:$("cFmt"),cOpp:$("cOpp"),
   cstage:$("cstage"),cready:$("cready"),ccount:$("ccount"),ccountNum:$("ccountNum"),cresult:$("cresult"),
-  duel:$("duel"),chint:$("chint"),ohint:$("ohint")};
+  duel:$("duel"),chint:$("chint"),ohint:$("ohint"),evhint:$("evhint")};
 const AE = {jp:$("jp"), yomi:$("yomi"), romaji:$("romaji")};
 const PE = {jp:$("pJp"), yomi:$("pYomi"), romaji:$("pRomaji")};
 const CE = {jp:$("cJp"), yomi:$("cYomi"), romaji:$("cRomaji")};
@@ -842,6 +937,7 @@ el.wcount.textContent = "収録語数 " + LIST.length + "語";
 const ATK_STATES = ["ready","count","playing","result"];
 const CPU_STATES = ["cready","ccount","cplaying","cwait","cresult"];
 const ON_STATES  = ["omenu","ojoin","olobby"];
+const EV_STATES  = ["elist","edetail"];
 let state = "menu";
 let mode = "cpu";     // "cpu" か "online"（対戦画面の動作を切り替える）
 
@@ -857,7 +953,9 @@ const HINTS = {
   cresult: "",
   omenu: "Esc：メニューへ",
   ojoin: "6桁のコードを入力して Enter ／ Esc：戻る",
-  olobby: "Esc：退出"
+  olobby: "Esc：退出",
+  elist: "Esc：メニューへ",
+  edetail: "Enter：挑戦する ／ Esc：一覧へ戻る"
 };
 const ONHINTS = {
   ccount: "Esc：ルームを退出（不戦敗）",
@@ -876,6 +974,7 @@ function show(s){
   el.attack.hidden = !ATK_STATES.includes(s);
   el.cpu.hidden = !CPU_STATES.includes(s);
   el.online.hidden = !ON_STATES.includes(s);
+  el.events.hidden = !EV_STATES.includes(s);
   // スコアアタック
   el.ready.hidden = (s !== "ready");
   el.countdown.hidden = (s !== "count");
@@ -894,8 +993,11 @@ function show(s){
   el.omenu.hidden = (s !== "omenu");
   el.ojoin.hidden = (s !== "ojoin");
   el.olobby.hidden = (s !== "olobby");
+  // イベント
+  el.elist.hidden = (s !== "elist");
+  el.edetail.hidden = (s !== "edetail");
   const h = hintFor(s);
-  el.hint.textContent = h; el.chint.textContent = h; el.ohint.textContent = h;
+  el.hint.textContent = h; el.chint.textContent = h; el.ohint.textContent = h; el.evhint.textContent = h;
 }
 
 let timer, cdTimer, cpuTimer, waitTimer, sendTimer;
@@ -918,6 +1020,85 @@ let toastTimer;
 function notify(msg){
   const t = $("toast"); t.textContent = msg; t.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4200);
+}
+
+/* =========================================================
+   イベント（一覧・詳細）
+   ========================================================= */
+let curEvent = null;
+const mk = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+function fmtDate(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+  return m ? m[1] + "年" + Number(m[2]) + "月" + Number(m[3]) + "日" : String(s);
+}
+function evPeriod(ev){
+  if (!ev.from && !ev.to) return "期間：常時開催";
+  return "期間：" + (ev.from ? fmtDate(ev.from) : "") + " 〜 " + (ev.to ? fmtDate(ev.to) : "");
+}
+// 開催中かどうか（from / to が無ければ常時開催）
+function evActive(ev){
+  const now = Date.now();
+  if (ev.from && now < new Date(ev.from + "T00:00:00").getTime()) return false;
+  if (ev.to && now > new Date(ev.to + "T23:59:59").getTime()) return false;
+  return true;
+}
+function renderEvents(){
+  const box = $("evList");
+  box.textContent = "";
+  const list = EVENTS.filter(evActive);
+  $("evCount").textContent = list.length ? "開催中のイベント " + list.length + "件" : "";
+  if (!list.length) {
+    const e = mk("div", "evempty");
+    e.appendChild(mk("b", "", "現在開催中のイベントはありません"));
+    e.appendChild(mk("span", "", "新しいイベントが始まるまで、しばらくお待ちください。"));
+    box.appendChild(e);
+    return;
+  }
+  list.forEach(ev => {
+    const b = mk("button", "evcard");
+    b.type = "button";
+    const top = mk("div", "evtop");
+    if (ev.tag) top.appendChild(mk("span", "evtag", ev.tag));
+    top.appendChild(mk("span", "evper", evPeriod(ev)));
+    b.appendChild(top);
+    b.appendChild(mk("b", "evtitle", ev.title || "（無題のイベント）"));
+    if (ev.summary) b.appendChild(mk("span", "evsum", ev.summary));
+    b.onclick = () => openEvent(ev.id);
+    box.appendChild(b);
+  });
+}
+function goEvents(){ stopTimers(); renderEvents(); show("elist"); }
+function openEvent(id){
+  const ev = EVENTS.find(e => e.id === id);
+  if (!ev) return;
+  curEvent = ev;
+  $("dTitle").textContent = ev.title || "（無題のイベント）";
+  const tag = $("dTag");
+  tag.textContent = ev.tag || ""; tag.hidden = !ev.tag;
+  $("dPeriod").textContent = evPeriod(ev);
+  $("dDesc").textContent = ev.desc || ev.summary || "";
+  $("dDescBox").hidden = !(ev.desc || ev.summary);
+  const ul = $("dRules"); ul.textContent = "";
+  const rules = Array.isArray(ev.rules) ? ev.rules : [];
+  rules.forEach(r => ul.appendChild(mk("li", "", r)));
+  $("dRulesBox").hidden = !rules.length;
+  $("dReward").textContent = ev.reward || "";
+  $("dRewardBox").hidden = !ev.reward;
+  show("edetail");
+  const body = document.querySelector("#edetail .evbody");
+  if (body) body.scrollTop = 0;
+}
+function backToEventList(){ renderEvents(); show("elist"); }
+// 挑戦ボタン：イベントごとの内容は、イベントを追加するときに作ります
+function challengeEvent(){
+  if (!curEvent) return;
+  if (typeof curEvent.onChallenge === "function") curEvent.onChallenge(curEvent);
+  else notify("このイベントへの挑戦は準備中です。");
 }
 
 /* =========================================================
@@ -1590,7 +1771,9 @@ document.addEventListener("keydown", e=>{
   const online = (mode === "online");
 
   if (e.key === "Escape") {
-    if (state === "count" || state === "playing" || state === "result") toReady();
+    if (state === "edetail") backToEventList();
+    else if (state === "elist") toMenu();
+    else if (state === "count" || state === "playing" || state === "result") toReady();
     else if (state === "ready" || state === "cready" || state === "omenu") toMenu();
     else if (state === "ojoin") { if (document.activeElement) document.activeElement.blur(); show("omenu"); }
     else if (state === "olobby") leaveRoom();
@@ -1599,6 +1782,11 @@ document.addEventListener("keydown", e=>{
     else if (state === "ccount" || state === "cplaying" || state === "cresult") toCpuSetup();
     return;
   }
+  if (state === "edetail") {
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); challengeEvent(); }
+    return;
+  }
+  if (state === "elist") return;
   if (state === "ojoin") return;   // コード入力中はゲームのキー操作をしない
   if (state === "ready" || state === "result") {
     if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startCountdown(); }
@@ -1654,6 +1842,12 @@ document.querySelectorAll(".ofmt").forEach(b => b.onclick = () => {
   if (myRole !== "host" || !roomCode) return;
   window.TWNet.setFmt(roomCode, b.dataset.ofmt).catch(e => notify(netError(e)));
 });
+
+// イベント
+$("goEvents").onclick = goEvents;
+$("evBack").onclick = toMenu;
+$("dBack").onclick = backToEventList;
+$("dGo").onclick = challengeEvent;
 
 resetStats();
 renderSetup();
