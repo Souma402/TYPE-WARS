@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TYPE-WARS v1.4.2</title>
+<title>TYPE-WARS v1.4.3</title>
 <script>
 // ★★★ Firebaseの設定（ここだけ書き換えてください）★★★
 window.TW_FIREBASE_CONFIG = {
@@ -935,8 +935,11 @@ for (let w = 1; w <= STORY_WORLDS; w++) {
 }
 
 // ===== ユナイトフェスの設定（剣道の勝ち抜き戦）=====
-// 相手を全員倒したときのXP。Firebaseのルールの上限が「1回の書き込みで+1000まで」なので、1000より大きくしないでください
-const UF_XP = 1000;
+// XP：倒した人数 × UF_XP_PER ＋（全員倒してクリアしたら）UF_XP_CLEAR
+// 最大は 5 vs 5 でクリアしたときの1200XP。XP_MAX_GAIN と、Firebaseのルールの上限（1回で+1200まで）を超えないようにしてください
+const UF_XP_PER = 200;
+const UF_XP_CLEAR = 200;
+const ufXp = (kills, win) => kills * UF_XP_PER + (win ? UF_XP_CLEAR : 0);
 // 各ポジションの名前（戦う順）
 const UF_NAMES  = { 3:["先鋒","中堅","大将"], 5:["先鋒","次鋒","中堅","副将","大将"] };
 // 相手CPUのレベル（戦う順。LV の番号です）
@@ -978,7 +981,7 @@ const EVENTS = [
     id: "unite",
     title: "ユナイトフェス",
     tag: "常時開催",
-    summary: "剣道の勝ち抜き戦！3 vs 3 または 5 vs 5 で、CPUチームを全員倒せ。クリアで" + UF_XP + "XP！",
+    summary: "剣道の勝ち抜き戦！3 vs 3 または 5 vs 5 で、CPUチームを全員倒せ。倒した人数ぶんXPが貰える！",
     desc: "剣道の「勝ち抜き戦」をモデルにしたチーム戦です。先鋒から大将まで順番に戦い、相手チームを全員倒せばクリアです。\nあなたのチームは全員あなた、相手チームは全員CPUです。",
     rules: [
       "「3 vs 3」「5 vs 5」から選べます",
@@ -987,9 +990,9 @@ const EVENTS = [
       "勝った方は体力を引き継いで次の試合も戦い、負けた方は新しいメンバー（体力満タン）に交代します",
       "時間切れで体力が同じときは引き分けで、両者とも交代します（控えがいないチームがあるときは、体力を回復して延長戦をします）",
       "各試合のあとに、両チームの残りメンバー数と、次に戦うメンバーの体力が表示されます。スタートを押すと次の試合が始まります",
-      "あなたのチームが全員倒されると負けです。途中でEscを押してやめると、負けと同じ扱いになります"
+      "あなたのチームが全員倒されると負けです。途中でEscを押してやめると、XPは貰えません"
     ],
-    reward: "相手チームを全員倒すと" + UF_XP + "XPが手に入ります（XPが保存されるのは、ログイン中のみ）。負けた場合、XPは貰えません。",
+    reward: "倒した人数 × " + UF_XP_PER + "XP が手に入ります。相手チームを全員倒してクリアすると、さらに +" + UF_XP_CLEAR + "XP（3 vs 3 のクリアで最大" + (3 * UF_XP_PER + UF_XP_CLEAR) + "XP、5 vs 5 で最大" + (5 * UF_XP_PER + UF_XP_CLEAR) + "XP）。負けても倒した人数ぶんは貰えますが、途中でEscを押してやめるとXPは貰えません（XPが保存されるのは、ログイン中のみ）。",
     onChallenge: () => goUniteSetup()
   }
 ];
@@ -1003,7 +1006,7 @@ const EVENTS = [
 const MAX_LV = 100;             // 最大レベル
 const XP_MISS = 2;              // ミス1回あたりのXP減点
 const XP_WIN_BASE = 150;        // バトル形式で勝ったときの基本XP
-const XP_MAX_GAIN = 1000;       // 1回で得られるXPの上限（不正防止。Firebaseのルールも1回1000まで）
+const XP_MAX_GAIN = 1200;       // 1回で得られるXPの上限（不正防止。Firebaseのルールも1回1200まで）
 // レベルL → L+1 に必要なXP ＝ XP_BASE × L^XP_POW + XP_ADD（5刻みに丸める）
 const XP_BASE = 10, XP_POW = 1.6, XP_ADD = 100;
 const needXp = L => Math.round((XP_BASE * Math.pow(L, XP_POW) + XP_ADD) / 5) * 5;
@@ -1428,7 +1431,7 @@ let ufN = (Number(safeGet("tw-ufn")) === 5) ? 5 : 3;
 
 function renderUfSetup(){
   document.querySelectorAll(".ufn").forEach(b => b.classList.toggle("on", Number(b.dataset.n) === ufN));
-  $("ufsDesc").textContent = "剣道の勝ち抜き戦方式 ／ 勝った方は体力を引き継ぎ、負けた方は新メンバーに交代 ／ 相手を全員倒すと" + num(UF_XP) + "XP";
+  $("ufsDesc").textContent = "剣道の勝ち抜き戦方式 ／ 勝った方は体力を引き継ぎ、負けた方は新メンバーに交代 ／ 倒した人数 × " + UF_XP_PER + "XP（全員倒すと +" + UF_XP_CLEAR + "XP）";
   [3, 5].forEach(n => {
     $("ufd" + n).textContent = "相手は " + UF_LEVELS[n].map(l => "Lv." + l).join(" → ") + " の順に" + n + "人";
   });
@@ -1526,12 +1529,14 @@ function ufFinish(win){
   $("ufeKill").textContent = Math.min(u.ci, u.n) + " / " + u.n + "人";
   $("ufeLeft").textContent = Math.max(0, u.n - u.mi) + "人";
   const box = $("xpU");
-  if (win) {
-    $("ufeNote").textContent = "";
-    grantXp("xpU", UF_XP, "ユナイトフェス クリア");
+  const kills = Math.min(u.ci, u.n);
+  const xp = ufXp(kills, win);
+  if (xp > 0) {
+    $("ufeNote").textContent = win ? "" : "全員は倒せなかったけれど、倒した人数ぶんのXPが貰えます。";
+    grantXp("xpU", xp, win ? "倒した" + kills + "人 ×" + UF_XP_PER + " ＋ クリア" + UF_XP_CLEAR : "倒した" + kills + "人 ×" + UF_XP_PER);
   } else {
     box.hidden = true;
-    $("ufeNote").textContent = "負けてしまったので、XPは貰えません。もう一度挑戦しよう！";
+    $("ufeNote").textContent = "1人も倒せなかったので、XPは貰えません。もう一度挑戦しよう！";
   }
   show("ufend");
 }
