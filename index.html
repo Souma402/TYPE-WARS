@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TYPE-WARS v.1.4.1</title>
+<title>TYPE-WARS v1.4.2</title>
 <script>
 // ★★★ Firebaseの設定（ここだけ書き換えてください）★★★
 window.TW_FIREBASE_CONFIG = {
@@ -308,6 +308,36 @@ body{
 .stst{color:var(--dim); font-weight:700; font-size:clamp(.68rem,1.4vh,.82rem)}
 .stst.out{color:var(--acc2)}
 
+/* ---------- ユナイトフェス ---------- */
+#ufsetup,#ufbreak,#ufend{justify-content:safe center; overflow-y:auto}
+.ufteams{display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,2vw,24px); width:100%; max-width:760px}
+.uft,.ufc{
+  min-width:0; text-align:left; border:1px solid var(--line); border-radius:18px;
+  background:rgba(255,255,255,.03); padding:clamp(10px,1.8vh,16px) clamp(12px,1.6vw,20px);
+  display:flex; flex-direction:column; gap:.55em;
+}
+.uft.a,.ufc.a{border-color:rgba(154,208,255,.45)}
+.uft.b,.ufc.b{border-color:rgba(255,183,154,.45)}
+.ufth{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.ufth span{color:var(--dim); font-weight:700; font-size:clamp(.72rem,1.5vh,.88rem)}
+.ufth b{font-family:var(--disp); font-weight:600; font-size:clamp(1rem,2.6vh,1.5rem)}
+.uft.a .ufth b{color:var(--acc)}
+.uft.b .ufth b{color:var(--acc2)}
+.ufchips{display:flex; flex-wrap:wrap; gap:6px}
+.ufchip{font-weight:800; font-size:clamp(.68rem,1.4vh,.82rem); padding:.2em .8em; border-radius:99px; border:1px solid var(--line)}
+.ufchip.dead{opacity:.35; text-decoration:line-through}
+.ufchip.now{background:var(--acc3); color:#0d1018; border-color:transparent}
+.ufnext{width:100%; max-width:760px; display:flex; flex-direction:column; gap:.7em; align-items:center}
+.ufvs{display:grid; grid-template-columns:1fr auto 1fr; align-items:stretch; gap:clamp(10px,2vw,24px); width:100%}
+.ufvs .mid{align-self:center; font-family:var(--disp); font-weight:800; color:var(--dim)}
+.ufc .un{font-weight:900; font-size:clamp(.9rem,2vh,1.15rem); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ufc .uh{font-family:var(--disp); font-weight:600; font-size:clamp(1rem,2.6vh,1.5rem); font-variant-numeric:tabular-nums}
+.ufc.a .uh{color:var(--acc)}
+.ufc.b .uh{color:var(--acc2)}
+.ufc small{color:var(--dim); font-weight:700; font-size:clamp(.7rem,1.4vh,.84rem)}
+.ufc.a .meter i{background:var(--acc)}
+.ufc.b .meter i{background:var(--acc2)}
+
 /* ---------- 対戦画面（左：自分／右：相手） ---------- */
 .duel{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,2vw,24px)}
 .side{
@@ -358,6 +388,8 @@ body{
   .slab::after{font-size:4.5rem}
   .fmts{grid-template-columns:1fr}
   .strow{grid-template-columns:repeat(2,1fr)}
+  .ufteams,.ufvs{grid-template-columns:1fr}
+  .ufvs .mid{display:none}
   .side{padding:12px 10px; border-radius:18px}
 }
 @media (max-width:560px){
@@ -452,7 +484,7 @@ body{
   <p class="hint" id="hint"></p>
 </section>
 
-<!-- CPU対戦・オンライン対戦・ストーリーモードの対戦画面 -->
+<!-- CPU対戦・オンライン対戦・ストーリー・ユナイトフェスの対戦画面 -->
 <section id="cpu" class="screen wide" hidden>
   <div class="hud" id="chud" hidden>
     <div class="m"><span>対戦形式</span><b class="txt" id="cFmt"></b></div>
@@ -517,7 +549,7 @@ body{
   <!-- 対戦中：左が自分、右が相手 -->
   <div class="duel score" id="duel" hidden>
     <div class="side me" id="pSide">
-      <div class="who"><span class="name">あなた</span><span class="tag" id="pTag">0 点</span></div>
+      <div class="who"><span class="name" id="pName">あなた</span><span class="tag" id="pTag">0 点</span></div>
       <div class="meter"><i id="pMeter"></i></div>
       <div class="field-box">
         <div class="jp" id="pJp"></div>
@@ -598,7 +630,7 @@ body{
   <p class="hint" id="ohint"></p>
 </section>
 
-<!-- イベント（一覧・詳細・ストーリーのステージ選択）。オンライン通信は使いません -->
+<!-- イベント（一覧・詳細・ストーリー・ユナイトフェス）。オンライン通信は使いません -->
 <section id="events" class="screen" hidden>
   <div class="stage">
     <!-- 一覧 -->
@@ -636,6 +668,84 @@ body{
       <div class="stworlds" id="stWorlds"></div>
       <div class="btns" style="justify-content:flex-start;margin-top:0">
         <button class="btn sub" id="stBack" type="button">戻る（Esc）</button>
+      </div>
+    </div>
+
+    <!-- ユナイトフェス：人数の選択 -->
+    <div class="pane" id="ufsetup" hidden>
+      <div class="title" style="color:var(--acc3)">ユナイトフェス</div>
+      <div class="lead" id="ufsDesc"></div>
+      <div class="group">
+        <div class="lead">チームの人数を選んでください</div>
+        <div class="fmts">
+          <button class="fmt ufn" type="button" data-n="3"><b>3 vs 3</b><span id="ufd3"></span></button>
+          <button class="fmt ufn" type="button" data-n="5"><b>5 vs 5</b><span id="ufd5"></span></button>
+        </div>
+      </div>
+      <div class="btns">
+        <button class="btn gold" id="ufStart" type="button">スタート（Enter）</button>
+        <button class="btn sub" id="ufSetupBack" type="button">戻る（Esc）</button>
+      </div>
+    </div>
+
+    <!-- ユナイトフェス：試合と試合の間 -->
+    <div class="pane" id="ufbreak" hidden>
+      <div class="title" id="ufbTitle">第1試合 終了</div>
+      <div class="lead" id="ufbSub"></div>
+      <div class="ufteams">
+        <div class="uft a">
+          <div class="ufth"><span>あなたのチーム</span><b id="ufbMeLeft"></b></div>
+          <div class="ufchips" id="ufbMeChips"></div>
+        </div>
+        <div class="uft b">
+          <div class="ufth"><span>CPUチーム</span><b id="ufbCpuLeft"></b></div>
+          <div class="ufchips" id="ufbCpuChips"></div>
+        </div>
+      </div>
+      <div class="lead small">黄色が次に戦うメンバー ／ 取り消し線は倒されたメンバー</div>
+      <div class="ufnext">
+        <div class="lead">次の試合</div>
+        <div class="ufvs">
+          <div class="ufc a">
+            <span class="un" id="ufbMeName"></span>
+            <b class="uh" id="ufbMeHp"></b>
+            <div class="meter"><i id="ufbMeBar"></i></div>
+            <small id="ufbMeNote"></small>
+          </div>
+          <div class="mid">VS</div>
+          <div class="ufc b">
+            <span class="un" id="ufbCpuName"></span>
+            <b class="uh" id="ufbCpuHp"></b>
+            <div class="meter"><i id="ufbCpuBar"></i></div>
+            <small id="ufbCpuNote"></small>
+          </div>
+        </div>
+      </div>
+      <div class="btns">
+        <button class="btn gold" id="ufbNext" type="button">次の試合へ（Enter）</button>
+        <button class="btn sub" id="ufbQuit" type="button">あきらめる（Esc）</button>
+      </div>
+    </div>
+
+    <!-- ユナイトフェス：最終結果 -->
+    <div class="pane" id="ufend" hidden>
+      <div class="verdict" id="ufeVerdict">VICTORY</div>
+      <div class="lead" id="ufeSub"></div>
+      <div class="lead small" id="ufeLast"></div>
+      <div class="sum">
+        <div>試合数<b id="ufeMatch">0</b></div>
+        <div>倒した相手<b id="ufeKill">0</b></div>
+        <div>生き残り<b id="ufeLeft">0</b></div>
+      </div>
+      <div class="xpbox" id="xpU" hidden>
+        <div class="xprow"><span class="xpgain"></span><span class="xplv"></span></div>
+        <div class="xpbar"><i></i></div>
+        <div class="xpnote"></div>
+      </div>
+      <div class="lead small" id="ufeNote"></div>
+      <div class="btns">
+        <button class="btn gold" id="ufeRetry" type="button">もう一度（Enter）</button>
+        <button class="btn sub" id="ufeSetup" type="button">人数選択へ（Esc）</button>
       </div>
     </div>
   </div>
@@ -787,6 +897,26 @@ const WORDS = WORDS_TEXT.split(/\s+/).filter(Boolean).map(s => {
   return i < 0 ? [s, s] : [s.slice(0, i), s.slice(i + 1)];
 });
 
+// ===== ゲーム設定（数字を変えると調整できます）=====
+const TIME_LIMIT = 60;          // スコアアタックの制限時間（秒）
+const CHAR_SCORE = 1;           // 正しく1文字打つごとに入る点数
+const BATTLE_HP = 150;          // バトル形式の体力
+const BATTLE_TIME = 90;         // バトル形式の制限時間（秒）
+const CHAR_DAMAGE = 1;          // バトル形式：正しく1文字打つごとに相手に与えるダメージ
+const MISS_DAMAGE = 2;          // バトル形式：ミスしたときに自分が受けるダメージ
+// CPUのレベル：kps=1秒あたりの打鍵数 / miss=ミス率 / pause=単語の切れ目の間（ミリ秒）
+const LV = {
+  1:{name:"初心者",   kps:1.8, miss:0.14,  pause:700},
+  2:{name:"やさしい", kps:2.8, miss:0.09,  pause:500},
+  3:{name:"ふつう",   kps:4.0, miss:0.06,  pause:350},
+  4:{name:"つよい",   kps:5.4, miss:0.035, pause:220},
+  5:{name:"達人",     kps:7.0, miss:0.015, pause:120}
+};
+const FMT = {
+  score:{name:"スコアアタック形式", time:TIME_LIMIT},
+  battle:{name:"バトル形式", time:BATTLE_TIME}
+};
+
 // ===== ストーリーモードの設定 =====
 const STORY_DAILY = 3;       // 各ステージの1日の挑戦回数
 const STORY_XP_MUL = 2;      // ストーリーモードの獲得XP倍率
@@ -803,6 +933,14 @@ for (let w = 1; w <= STORY_WORLDS; w++) {
     STORY_STAGES.push(Object.assign({ id, world:w, boss:(s === "BOSS"), ready:!!d, title:"" }, d || {}));
   });
 }
+
+// ===== ユナイトフェスの設定（剣道の勝ち抜き戦）=====
+// 相手を全員倒したときのXP。Firebaseのルールの上限が「1回の書き込みで+1000まで」なので、1000より大きくしないでください
+const UF_XP = 1000;
+// 各ポジションの名前（戦う順）
+const UF_NAMES  = { 3:["先鋒","中堅","大将"], 5:["先鋒","次鋒","中堅","副将","大将"] };
+// 相手CPUのレベル（戦う順。LV の番号です）
+const UF_LEVELS = { 3:[1,3,5], 5:[1,2,3,4,5] };
 
 // ===== イベント一覧 =====
 // ここにイベントを追加・削除します。
@@ -835,38 +973,37 @@ const EVENTS = [
     ],
     reward: "獲得XP ＝ （スコア − ミス×2）× " + STORY_XP_MUL + "。通常の" + STORY_XP_MUL + "倍のXPが手に入ります（XPが保存されるのは、ログイン中のみ）。",
     onChallenge: () => goStorySelect()
+  },
+  {
+    id: "unite",
+    title: "ユナイトフェス",
+    tag: "常時開催",
+    summary: "剣道の勝ち抜き戦！3 vs 3 または 5 vs 5 で、CPUチームを全員倒せ。クリアで" + UF_XP + "XP！",
+    desc: "剣道の「勝ち抜き戦」をモデルにしたチーム戦です。先鋒から大将まで順番に戦い、相手チームを全員倒せばクリアです。\nあなたのチームは全員あなた、相手チームは全員CPUです。",
+    rules: [
+      "「3 vs 3」「5 vs 5」から選べます",
+      "相手CPUのレベルは、3 vs 3 では Lv.1 → Lv.3 → Lv.5、5 vs 5 では Lv.1 → Lv.2 → Lv.3 → Lv.4 → Lv.5 の順に強くなります",
+      "各試合はバトル形式です。体力は" + BATTLE_HP + "、正しく1文字打つごとに相手へ" + CHAR_DAMAGE + "ダメージ、ミスをすると自分が" + MISS_DAMAGE + "ダメージ受けます。制限時間は" + BATTLE_TIME + "秒で、時間切れのときは体力が多い方の勝ちです",
+      "勝った方は体力を引き継いで次の試合も戦い、負けた方は新しいメンバー（体力満タン）に交代します",
+      "時間切れで体力が同じときは引き分けで、両者とも交代します（控えがいないチームがあるときは、体力を回復して延長戦をします）",
+      "各試合のあとに、両チームの残りメンバー数と、次に戦うメンバーの体力が表示されます。スタートを押すと次の試合が始まります",
+      "あなたのチームが全員倒されると負けです。途中でEscを押してやめると、負けと同じ扱いになります"
+    ],
+    reward: "相手チームを全員倒すと" + UF_XP + "XPが手に入ります（XPが保存されるのは、ログイン中のみ）。負けた場合、XPは貰えません。",
+    onChallenge: () => goUniteSetup()
   }
 ];
-
-// ===== ゲーム設定（数字を変えると調整できます）=====
-const TIME_LIMIT = 60;          // スコアアタックの制限時間（秒）
-const CHAR_SCORE = 1;           // 正しく1文字打つごとに入る点数
-const BATTLE_HP = 150;          // バトル形式の体力
-const BATTLE_TIME = 90;         // バトル形式の制限時間（秒）
-const CHAR_DAMAGE = 1;          // バトル形式：正しく1文字打つごとに相手に与えるダメージ
-const MISS_DAMAGE = 2;          // バトル形式：ミスしたときに自分が受けるダメージ
-// CPUのレベル：kps=1秒あたりの打鍵数 / miss=ミス率 / pause=単語の切れ目の間（ミリ秒）
-const LV = {
-  1:{name:"初心者",   kps:1.8, miss:0.14,  pause:700},
-  2:{name:"やさしい", kps:2.8, miss:0.09,  pause:500},
-  3:{name:"ふつう",   kps:4.0, miss:0.06,  pause:350},
-  4:{name:"つよい",   kps:5.4, miss:0.035, pause:220},
-  5:{name:"達人",     kps:7.0, miss:0.015, pause:120}
-};
-const FMT = {
-  score:{name:"スコアアタック形式", time:TIME_LIMIT},
-  battle:{name:"バトル形式", time:BATTLE_TIME}
-};
 
 // ===== レベル・XPの設定 =====
 // ・スコアアタック系：XP = スコア − ミス×2
 // ・バトル形式（勝利）：XP = 150 − ミス×2
 // ・バトル形式（敗北・引き分け）：XP = 与えたダメージ − ミス×2
 // ・ストーリーモード：XP = （スコア − ミス×2）× STORY_XP_MUL
+// ・ユナイトフェス：相手チームを全員倒すと UF_XP
 const MAX_LV = 100;             // 最大レベル
 const XP_MISS = 2;              // ミス1回あたりのXP減点
 const XP_WIN_BASE = 150;        // バトル形式で勝ったときの基本XP
-const XP_MAX_GAIN = 1000;       // 1回の対戦で得られるXPの上限（不正防止）
+const XP_MAX_GAIN = 1000;       // 1回で得られるXPの上限（不正防止。Firebaseのルールも1回1000まで）
 // レベルL → L+1 に必要なXP ＝ XP_BASE × L^XP_POW + XP_ADD（5刻みに丸める）
 const XP_BASE = 10, XP_POW = 1.6, XP_ADD = 100;
 const needXp = L => Math.round((XP_BASE * Math.pow(L, XP_POW) + XP_ADD) / 5) * 5;
@@ -993,6 +1130,7 @@ function setWord(t, E){
 const $ = id => document.getElementById(id);
 const el = {menu:$("menu"),attack:$("attack"),cpu:$("cpu"),online:$("online"),events:$("events"),
   omenu:$("omenu"),ojoin:$("ojoin"),olobby:$("olobby"),elist:$("elist"),edetail:$("edetail"),sselect:$("sselect"),
+  ufsetup:$("ufsetup"),ufbreak:$("ufbreak"),ufend:$("ufend"),
   hud:$("hud"),time:$("time"),score:$("score"),miss:$("miss"),bar:$("bar"),barWrap:$("barWrap"),stage:$("stage"),
   ready:$("ready"),countdown:$("countdown"),countNum:$("countNum"),play:$("play"),result:$("result"),
   hint:$("hint"),wcount:$("wcount"),rScore:$("rScore"),rAcc:$("rAcc"),rKps:$("rKps"),rBest:$("rBest"),
@@ -1007,9 +1145,9 @@ el.wcount.textContent = "収録語数 " + LIST.length + "語";
 const ATK_STATES = ["ready","count","playing","result"];
 const CPU_STATES = ["cready","ccount","cplaying","cwait","cresult"];
 const ON_STATES  = ["omenu","ojoin","olobby"];
-const EV_STATES  = ["elist","edetail","sselect"];
+const EV_STATES  = ["elist","edetail","sselect","ufsetup","ufbreak","ufend"];
 let state = "menu";
-let mode = "cpu";     // "cpu" / "online" / "story"（対戦画面の動作を切り替える）
+let mode = "cpu";     // "cpu" / "online" / "story" / "uf"（対戦画面の動作を切り替える）
 
 const HINTS = {
   ready: "訓令式（si, tu など）もヘボン式（shi, tsu など）もOK ／ 最後の「ん」は n を2回（nn）／ 伸ばし棒は - キー",
@@ -1026,7 +1164,10 @@ const HINTS = {
   olobby: "Esc：退出",
   elist: "Esc：メニューへ",
   edetail: "Enter：挑戦する ／ Esc：一覧へ戻る",
-  sselect: "ステージを選んで挑戦 ／ Esc：戻る"
+  sselect: "ステージを選んで挑戦 ／ Esc：戻る",
+  ufsetup: "←→ または 3 / 5：人数 ／ Enter：スタート ／ Esc：戻る",
+  ufbreak: "Enter：次の試合へ ／ Esc：あきらめる（XPは貰えません）",
+  ufend: ""
 };
 const ONHINTS = {
   ccount: "Esc：ルームを退出（不戦敗）",
@@ -1039,9 +1180,14 @@ const STORYHINTS = {
   cplaying: "Esc：やめる（挑戦1回分として数えます）",
   cresult: ""
 };
+const UFHINTS = {
+  ccount: "Esc：あきらめる（XPは貰えません）",
+  cplaying: "Esc：あきらめる（XPは貰えません）"
+};
 function hintFor(s){
   if (mode === "online" && ONHINTS[s] !== undefined) return ONHINTS[s];
   if (mode === "story" && STORYHINTS[s] !== undefined) return STORYHINTS[s];
+  if (mode === "uf" && UFHINTS[s] !== undefined) return UFHINTS[s];
   return HINTS[s] || "";
 }
 
@@ -1057,7 +1203,7 @@ function show(s){
   el.countdown.hidden = (s !== "count");
   el.play.hidden = (s !== "playing");
   el.result.hidden = (s !== "result");
-  // 対戦画面（CPU・オンライン・ストーリー共通）
+  // 対戦画面（CPU・オンライン・ストーリー・ユナイトフェス共通）
   const playing = (s === "cplaying" || s === "cwait");
   el.chud.hidden = !playing;
   el.cBarWrap.hidden = !playing;
@@ -1074,6 +1220,9 @@ function show(s){
   el.elist.hidden = (s !== "elist");
   el.edetail.hidden = (s !== "edetail");
   el.sselect.hidden = (s !== "sselect");
+  el.ufsetup.hidden = (s !== "ufsetup");
+  el.ufbreak.hidden = (s !== "ufbreak");
+  el.ufend.hidden = (s !== "ufend");
   const h = hintFor(s);
   el.hint.textContent = h; el.chint.textContent = h; el.ohint.textContent = h; el.evhint.textContent = h;
 }
@@ -1183,7 +1332,7 @@ function challengeEvent(){
    ストーリーモード
    ========================================================= */
 let curStage = null;    // いま挑戦しているステージ
-let curCpu = null;      // いま戦っているCPUの設定（CPU対戦・ストーリー共通）
+let curCpu = null;      // いま戦っているCPUの設定（CPU対戦・ストーリー・ユナイトフェス共通）
 
 // 1日の挑戦回数は、アカウントごと（ゲストは共通）にこのブラウザへ記録します
 const storyKey = () => "tw-story:" + (currentUser ? currentUser.uid : "guest");
@@ -1268,6 +1417,123 @@ function beginStory(){
   if (storyLeft(st.id) <= 0) { notify("今日の挑戦回数を使い切りました。"); goStorySelect(); return; }
   storyConsume(st.id);    // 対戦が始まった時点で、挑戦1回分として数える
   beginDuel(st.cpu, "score", "ストーリー " + st.id, st.cpu.name, st.cpu.name);
+}
+
+/* =========================================================
+   ユナイトフェス（剣道の勝ち抜き戦）
+   勝った方は体力を引き継ぎ、負けた方は新しいメンバーに交代します
+   ========================================================= */
+let uf = null;   // {n:人数, mi:自分の戦うメンバー番号, ci:CPUの戦うメンバー番号, mhp:自分の体力, chp:CPUの体力, match:試合数, ...}
+let ufN = (Number(safeGet("tw-ufn")) === 5) ? 5 : 3;
+
+function renderUfSetup(){
+  document.querySelectorAll(".ufn").forEach(b => b.classList.toggle("on", Number(b.dataset.n) === ufN));
+  $("ufsDesc").textContent = "剣道の勝ち抜き戦方式 ／ 勝った方は体力を引き継ぎ、負けた方は新メンバーに交代 ／ 相手を全員倒すと" + num(UF_XP) + "XP";
+  [3, 5].forEach(n => {
+    $("ufd" + n).textContent = "相手は " + UF_LEVELS[n].map(l => "Lv." + l).join(" → ") + " の順に" + n + "人";
+  });
+}
+function setUfN(n){ ufN = (n === 5) ? 5 : 3; safeSet("tw-ufn", ufN); renderUfSetup(); }
+function goUniteSetup(){ stopTimers(); uf = null; renderUfSetup(); show("ufsetup"); }
+
+function startUF(n){
+  stopTimers();
+  ufN = (n === 5) ? 5 : 3;
+  uf = {n:ufN, mi:0, ci:0, mhp:BATTLE_HP, chp:BATTLE_HP, match:0, mCarry:0, cCarry:0, sub:""};
+  ufStartMatch();
+}
+// 3秒カウントダウンのあと、次の試合を始める
+function ufStartMatch(){
+  if (!uf) return;
+  stopTimers();
+  mode = "uf";
+  let n = 3;
+  setCount(el.ccountNum, n); show("ccount");
+  cdTimer = setInterval(()=>{
+    n--;
+    if (n <= 0) { clearInterval(cdTimer); ufBegin(); }
+    else setCount(el.ccountNum, n);
+  }, 1000);
+}
+function ufBegin(){
+  const u = uf; if (!u) return;
+  const names = UF_NAMES[u.n], lv = UF_LEVELS[u.n][u.ci];
+  const cpuLabel = "CPU Lv." + lv + "（" + names[u.ci] + "）";
+  u.match++;
+  beginDuel(LV[lv], "battle", "ユナイトフェス " + u.n + "vs" + u.n + " 第" + u.match + "試合", cpuLabel, cpuLabel,
+    {pHp:u.mhp, cHp:u.chp, pName:"あなた（" + names[u.mi] + "）"});
+}
+// 1試合が終わったとき
+function ufMatchEnd(){
+  stopTimers();
+  el.chud.classList.remove("low"); el.cBarWrap.classList.remove("low");
+  const u = uf; if (!u) return;
+  const names = UF_NAMES[u.n], lv = UF_LEVELS[u.n][u.ci];
+  const meL = "あなた（" + names[u.mi] + "）", cpL = "CPU Lv." + lv + "（" + names[u.ci] + "）";
+  const res = judge();
+  if (res === "win") {
+    u.mhp = Math.max(1, P.hp); u.chp = BATTLE_HP; u.ci++; u.mCarry = 1; u.cCarry = 0;     // 勝った方は体力を引き継ぐ
+    u.sub = meL + " が " + cpL + " に勝利！（残りHP " + u.mhp + "）";
+  } else if (res === "lose") {
+    u.chp = Math.max(1, C.hp); u.mhp = BATTLE_HP; u.mi++; u.mCarry = 0; u.cCarry = 1;
+    u.sub = meL + " は " + cpL + " に敗れた…（相手の残りHP " + u.chp + "）";
+  } else if (u.mi + 1 < u.n && u.ci + 1 < u.n) {
+    u.mi++; u.ci++; u.mhp = BATTLE_HP; u.chp = BATTLE_HP; u.mCarry = 0; u.cCarry = 0;     // 引き分け：両者交代
+    u.sub = "引き分け！ 両者とも新メンバーに交代します。";
+  } else {
+    u.mhp = BATTLE_HP; u.chp = BATTLE_HP; u.mCarry = 2; u.cCarry = 2;                       // 控えがいないときは延長戦
+    u.sub = "引き分け！ 控えがいないため、体力を回復して延長戦です。";
+  }
+  if (u.ci >= u.n) ufFinish(true);
+  else if (u.mi >= u.n) ufFinish(false);
+  else { ufRenderBreak(); show("ufbreak"); }
+}
+function ufChips(box, n, idx, names, lvs){
+  box.textContent = "";
+  for (let i = 0; i < n; i++) {
+    const cls = "ufchip" + (i < idx ? " dead" : i === idx ? " now" : "");
+    box.appendChild(mk("span", cls, names[i] + (lvs ? " Lv." + lvs[i] : "")));
+  }
+}
+const ufCarry = f => f === 1 ? "勝ち残り：体力を引き継ぎ" : f === 2 ? "延長戦：体力を回復" : "新メンバー：体力満タン";
+// 試合と試合の間の画面（両チームの残り人数と、次の対戦カード）
+function ufRenderBreak(){
+  const u = uf, names = UF_NAMES[u.n], lvs = UF_LEVELS[u.n];
+  $("ufbTitle").textContent = "第" + u.match + "試合 終了";
+  $("ufbSub").textContent = u.sub;
+  $("ufbMeLeft").textContent = "残り " + (u.n - u.mi) + "人";
+  $("ufbCpuLeft").textContent = "残り " + (u.n - u.ci) + "人";
+  ufChips($("ufbMeChips"), u.n, u.mi, names, null);
+  ufChips($("ufbCpuChips"), u.n, u.ci, names, lvs);
+  $("ufbMeName").textContent = "あなた（" + names[u.mi] + "）";
+  $("ufbCpuName").textContent = "CPU Lv." + lvs[u.ci] + "（" + names[u.ci] + "）";
+  $("ufbMeHp").textContent = "HP " + u.mhp + " / " + BATTLE_HP;
+  $("ufbCpuHp").textContent = "HP " + u.chp + " / " + BATTLE_HP;
+  $("ufbMeBar").style.transform = "scaleX(" + (u.mhp / BATTLE_HP) + ")";
+  $("ufbCpuBar").style.transform = "scaleX(" + (u.chp / BATTLE_HP) + ")";
+  $("ufbMeNote").textContent = ufCarry(u.mCarry);
+  $("ufbCpuNote").textContent = ufCarry(u.cCarry);
+}
+// 最終結果（win：相手を全員倒した / それ以外：自分のチームが全滅）
+function ufFinish(win){
+  const u = uf;
+  const v = $("ufeVerdict");
+  v.textContent = win ? "VICTORY" : "DEFEAT";
+  v.className = "verdict " + (win ? "win" : "lose");
+  $("ufeSub").textContent = win ? "相手チームを全員倒した！ ユナイトフェス クリア！" : "チームが全員倒されてしまった…";
+  $("ufeLast").textContent = u.sub;
+  $("ufeMatch").textContent = u.match + "試合";
+  $("ufeKill").textContent = Math.min(u.ci, u.n) + " / " + u.n + "人";
+  $("ufeLeft").textContent = Math.max(0, u.n - u.mi) + "人";
+  const box = $("xpU");
+  if (win) {
+    $("ufeNote").textContent = "";
+    grantXp("xpU", UF_XP, "ユナイトフェス クリア");
+  } else {
+    box.hidden = true;
+    $("ufeNote").textContent = "負けてしまったので、XPは貰えません。もう一度挑戦しよう！";
+  }
+  show("ufend");
 }
 
 /* =========================================================
@@ -1406,7 +1672,7 @@ function attackKey(e){
 }
 
 /* =========================================================
-   対戦（CPU・オンライン・ストーリー共通の部分）
+   対戦（CPU・オンライン・ストーリー・ユナイトフェス共通の部分）
    ========================================================= */
 let level = Math.min(5, Math.max(1, Number(safeGet("tw-level")) || 3));
 let fmt = (safeGet("tw-fmt") === "battle") ? "battle" : "score";   // CPU設定で選んだ形式
@@ -1426,13 +1692,14 @@ function updateCpuHud(){
 }
 function renderDuel(){
   const battle = (gfmt === "battle");
+  const uni = (mode === "uf" && uf);
   $("pTag").textContent = battle ? "HP " + P.hp : P.score + " 点";
   $("cTag").textContent = battle ? "HP " + C.hp : C.score + " 点";
   $("pMeter").style.transform = "scaleX(" + (P.hp / BATTLE_HP) + ")";
   $("cMeter").style.transform = "scaleX(" + (C.hp / BATTLE_HP) + ")";
   $("pMiss").textContent = P.miss; $("cMiss").textContent = C.miss;
-  $("pExtra").textContent = battle ? P.score + " 点" : "";
-  $("cExtra").textContent = battle ? C.score + " 点" : "";
+  $("pExtra").textContent = uni ? "チーム残り " + (uf.n - uf.mi) + "人" : (battle ? P.score + " 点" : "");
+  $("cExtra").textContent = uni ? "チーム残り " + (uf.n - uf.ci) + "人" : (battle ? C.score + " 点" : "");
   PE.romaji.innerHTML = pT.html();
   CE.romaji.innerHTML = (mode === "online" ? oT : cT).html();
 }
@@ -1515,7 +1782,7 @@ function duelKey(e){
 }
 
 /* =========================================================
-   CPU対戦（ストーリーモードもここの仕組みを使います）
+   CPU対戦（ストーリー・ユナイトフェスもここの仕組みを使います）
    ========================================================= */
 function renderSetup(){
   document.querySelectorAll("#lvChips .chip").forEach(b => b.classList.toggle("on", Number(b.dataset.lv) === level));
@@ -1537,16 +1804,21 @@ function startCpuCountdown(){
     else setCount(el.ccountNum, n);
   }, 1000);
 }
-// 対戦を始める（CPU対戦・ストーリー共通）
+// 対戦を始める（CPU対戦・ストーリー・ユナイトフェス共通）
 //   cp：CPUの設定 / f：形式 / hudFmt・hudOpp：上部の表示 / sideName：右画面の名前
-function beginDuel(cp, f, hudFmt, hudOpp, sideName){
+//   opt：{pHp, cHp, pName}（省略可。開始時の体力や、左画面の名前を決めます）
+function beginDuel(cp, f, hudFmt, hudOpp, sideName, opt){
+  opt = opt || {};
   curCpu = cp; gfmt = f;
   climit = FMT[gfmt].time; cleft = climit;
   P = fresh(); C = fresh();
+  if (opt.pHp != null) P.hp = opt.pHp;
+  if (opt.cHp != null) C.hp = opt.cHp;
   el.duel.classList.toggle("score", gfmt === "score");
   el.cFmt.textContent = hudFmt;
   el.cOpp.textContent = hudOpp;
   $("cName").textContent = sideName;
+  $("pName").textContent = opt.pName || "あなた";
   show("cplaying");
   setWord(pT, PE); setWord(cT, CE);
   renderDuel(); updateCpuHud();
@@ -1584,6 +1856,7 @@ function cpuLoop(){
 function endCpu(){
   if (state !== "cplaying") return;
   stopTimers();
+  if (mode === "uf") { ufMatchEnd(); return; }
   if (mode === "story") {
     const st = curStage;
     showResultUI(judge(), "ストーリー " + st.id + "「" + st.title + "」 ／ " + FMT.score.name, st.cpu.name);
@@ -1769,6 +2042,7 @@ function beginOnline(){
   el.cFmt.textContent = FMT[gfmt].name;
   el.cOpp.textContent = oppName();
   $("cName").textContent = oppName();
+  $("pName").textContent = "あなた";
   show("cplaying");
   setWord(pT, PE);
   sendMe(true);
@@ -1955,9 +2229,13 @@ document.addEventListener("keydown", e=>{
   if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
   const online = (mode === "online");
   const story = (mode === "story");
+  const uni = (mode === "uf");
 
   if (e.key === "Escape") {
-    if (state === "edetail") backToEventList();
+    if (state === "ufsetup") show("edetail");
+    else if (state === "ufbreak" || state === "ufend") goUniteSetup();
+    else if (uni && (state === "ccount" || state === "cplaying")) goUniteSetup();
+    else if (state === "edetail") backToEventList();
     else if (state === "sselect") show("edetail");
     else if (state === "elist") toMenu();
     else if (story && (state === "ccount" || state === "cplaying" || state === "cresult")) goStorySelect();
@@ -1972,6 +2250,20 @@ document.addEventListener("keydown", e=>{
   }
   if (state === "edetail") {
     if (e.key === "Enter" && !e.repeat) { e.preventDefault(); challengeEvent(); }
+    return;
+  }
+  if (state === "ufsetup") {
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startUF(ufN); }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setUfN(ufN === 3 ? 5 : 3); }
+    else if (e.key === "3" || e.key === "5") setUfN(Number(e.key));
+    return;
+  }
+  if (state === "ufbreak") {
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); ufStartMatch(); }
+    return;
+  }
+  if (state === "ufend") {
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startUF(ufN); }
     return;
   }
   if (state === "elist" || state === "sselect") return;
@@ -2044,12 +2336,19 @@ document.querySelectorAll(".ofmt").forEach(b => b.onclick = () => {
   window.TWNet.setFmt(roomCode, b.dataset.ofmt).catch(e => notify(netError(e)));
 });
 
-// イベント・ストーリー
+// イベント・ストーリー・ユナイトフェス
 $("goEvents").onclick = goEvents;
 $("evBack").onclick = toMenu;
 $("dBack").onclick = backToEventList;
 $("dGo").onclick = challengeEvent;
 $("stBack").onclick = () => show("edetail");
+document.querySelectorAll(".ufn").forEach(b => b.onclick = () => setUfN(Number(b.dataset.n)));
+$("ufStart").onclick = () => startUF(ufN);
+$("ufSetupBack").onclick = () => show("edetail");
+$("ufbNext").onclick = ufStartMatch;
+$("ufbQuit").onclick = goUniteSetup;
+$("ufeRetry").onclick = () => startUF(ufN);
+$("ufeSetup").onclick = goUniteSetup;
 
 resetStats();
 renderSetup();
