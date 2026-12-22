@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TYPE-WARS v1.4.0</title>
+<title>TYPE-WARS v.1.4.1</title>
 <script>
 // ★★★ Firebaseの設定（ここだけ書き換えてください）★★★
 window.TW_FIREBASE_CONFIG = {
@@ -59,7 +59,7 @@ body{
 .btn.gold{background:var(--acc3)}
 .btn.gold:hover{box-shadow:0 8px 24px rgba(232,196,106,.28)}
 .btn.small{padding:.5em 1.1em; font-size:clamp(.75rem,1.6vh,.9rem)}
-.btn:focus-visible,.slab:focus-visible,.chip:focus-visible,.fmt:focus-visible,.acct-btn:focus-visible,.tab:focus-visible,.evcard:focus-visible{outline:2px solid var(--acc); outline-offset:4px}
+.btn:focus-visible,.slab:focus-visible,.chip:focus-visible,.fmt:focus-visible,.acct-btn:focus-visible,.tab:focus-visible,.evcard:focus-visible,.sttile:focus-visible{outline:2px solid var(--acc); outline-offset:4px}
 
 /* ---------- アカウント（メニュー右上） ---------- */
 .acct{
@@ -157,6 +157,7 @@ body{
 .xpbox{width:min(100%,420px); text-align:left; display:flex; flex-direction:column; gap:8px}
 .xprow{display:flex; justify-content:space-between; align-items:baseline; gap:12px}
 .xpgain{font-family:var(--disp); font-weight:800; font-size:clamp(1.1rem,3vh,1.7rem); color:var(--ok)}
+.xpgain small{font-family:var(--body); font-size:.5em; color:var(--acc3); margin-left:.4em}
 .xplv{font-weight:900; font-size:clamp(.82rem,1.8vh,1rem); color:var(--tx); text-align:right}
 .xpbox.up .xplv{color:var(--acc2)}
 .xpnote{color:var(--dim); font-weight:700; font-size:clamp(.72rem,1.5vh,.88rem); line-height:1.5; min-height:1.2em}
@@ -251,7 +252,7 @@ body{
 .players .mid{align-self:center; font-family:var(--disp); font-weight:800; color:var(--dim)}
 
 /* ---------- イベント ---------- */
-#elist,#edetail{justify-content:flex-start; align-items:stretch; text-align:left; overflow:hidden}
+#elist,#edetail,#sselect{justify-content:flex-start; align-items:stretch; text-align:left; overflow:hidden}
 .evhead{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap}
 .evhead .title{color:var(--acc3)}
 .evcount{color:var(--dim); font-weight:700; font-size:clamp(.78rem,1.6vh,.95rem)}
@@ -284,6 +285,28 @@ body{
 .evbody ul{margin:0; padding-left:1.3em}
 .evbody .dtitle{font-family:var(--body); font-weight:900; font-size:clamp(1.3rem,3.6vh,2.2rem); line-height:1.3; margin:0}
 .evfoot{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-top:clamp(8px,1.6vh,16px)}
+
+/* ---------- ストーリーモード（ステージ選択） ---------- */
+.stinfo{color:var(--dim); font-weight:700; font-size:clamp(.76rem,1.6vh,.92rem); line-height:1.8}
+.stinfo b{color:var(--acc3); font-weight:900}
+.stworlds{flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:clamp(12px,2vh,22px); padding:2px 4px 2px 2px}
+.stworld h3{margin:0 0 .5em; color:var(--acc3); font-weight:900; font-size:clamp(.82rem,1.7vh,1rem); letter-spacing:.06em}
+.strow{display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(8px,1.2vw,14px)}
+.sttile{
+  text-align:left; font:inherit; color:var(--tx); cursor:pointer; min-width:0;
+  display:flex; flex-direction:column; gap:.3em; padding:clamp(10px,1.8vh,16px) clamp(12px,1.4vw,18px);
+  border-radius:16px; border:1px solid rgba(232,196,106,.4);
+  background:linear-gradient(160deg, rgba(232,196,106,.14), rgba(232,196,106,.03));
+  transition:transform .15s, border-color .15s;
+}
+.sttile:not(:disabled):hover{transform:translateY(-3px); border-color:rgba(232,196,106,.9)}
+.sttile.boss{border-color:rgba(255,183,154,.45); background:linear-gradient(160deg, rgba(255,183,154,.16), rgba(255,183,154,.03))}
+.sttile.boss:not(:disabled):hover{border-color:rgba(255,183,154,.95)}
+.sttile:disabled{cursor:not-allowed; border-color:var(--line); background:rgba(255,255,255,.03); opacity:.5}
+.stno{font-family:var(--disp); font-weight:800; font-size:clamp(1.05rem,2.8vh,1.6rem); line-height:1.1}
+.sttl{font-weight:900; font-size:clamp(.78rem,1.7vh,1rem); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.stst{color:var(--dim); font-weight:700; font-size:clamp(.68rem,1.4vh,.82rem)}
+.stst.out{color:var(--acc2)}
 
 /* ---------- 対戦画面（左：自分／右：相手） ---------- */
 .duel{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,2vw,24px)}
@@ -334,6 +357,7 @@ body{
   .slab{min-height:clamp(64px,12vh,110px); padding:14px 20px}
   .slab::after{font-size:4.5rem}
   .fmts{grid-template-columns:1fr}
+  .strow{grid-template-columns:repeat(2,1fr)}
   .side{padding:12px 10px; border-radius:18px}
 }
 @media (max-width:560px){
@@ -343,7 +367,7 @@ body{
 @media (prefers-reduced-motion:reduce){
   .count{animation:none} .stage.miss{animation:none; border-color:var(--ng)}
   .side.miss{animation:none; border-color:var(--ng)} .side.hurt{animation:none}
-  .slab,.btn,.meter i,.xpbar i,.evcard{transition:none}
+  .slab,.btn,.meter i,.xpbar i,.evcard,.sttile{transition:none}
 }
 </style>
 </head>
@@ -428,7 +452,7 @@ body{
   <p class="hint" id="hint"></p>
 </section>
 
-<!-- CPU対戦・オンライン対戦の対戦画面 -->
+<!-- CPU対戦・オンライン対戦・ストーリーモードの対戦画面 -->
 <section id="cpu" class="screen wide" hidden>
   <div class="hud" id="chud" hidden>
     <div class="m"><span>対戦形式</span><b class="txt" id="cFmt"></b></div>
@@ -574,7 +598,7 @@ body{
   <p class="hint" id="ohint"></p>
 </section>
 
-<!-- イベント（一覧・詳細）。オンライン通信は使いません -->
+<!-- イベント（一覧・詳細・ストーリーのステージ選択）。オンライン通信は使いません -->
 <section id="events" class="screen" hidden>
   <div class="stage">
     <!-- 一覧 -->
@@ -600,6 +624,18 @@ body{
       <div class="evfoot">
         <button class="btn sub" id="dBack" type="button">一覧へ戻る（Esc）</button>
         <button class="btn gold" id="dGo" type="button">挑戦する（Enter）</button>
+      </div>
+    </div>
+    <!-- ストーリーモード：ステージ選択 -->
+    <div class="pane" id="sselect" hidden>
+      <div class="evhead">
+        <div class="title">ストーリーモード</div>
+        <div class="evcount" id="stCount"></div>
+      </div>
+      <div class="stinfo" id="stInfo"></div>
+      <div class="stworlds" id="stWorlds"></div>
+      <div class="btns" style="justify-content:flex-start;margin-top:0">
+        <button class="btn sub" id="stBack" type="button">戻る（Esc）</button>
       </div>
     </div>
   </div>
@@ -751,9 +787,26 @@ const WORDS = WORDS_TEXT.split(/\s+/).filter(Boolean).map(s => {
   return i < 0 ? [s, s] : [s.slice(0, i), s.slice(i + 1)];
 });
 
+// ===== ストーリーモードの設定 =====
+const STORY_DAILY = 3;       // 各ステージの1日の挑戦回数
+const STORY_XP_MUL = 2;      // ストーリーモードの獲得XP倍率
+const STORY_WORLDS = 5;      // ワールド数（各ワールド：x-1, x-2, x-3, x-BOSS）
+// 遊べるステージ（ここに書いたステージだけ挑戦できます。書いていないステージは「準備中」）
+//   cpu：kps=1秒あたりの打鍵数 / miss=ミス率 / pause=単語の切れ目の間（ミリ秒）
+const STORY_DEFS = {
+  "1-1": { title:"はじまりの一歩", cpu:{name:"見習いCPU", kps:1.0, miss:0.20, pause:900} }
+};
+const STORY_STAGES = [];
+for (let w = 1; w <= STORY_WORLDS; w++) {
+  ["1","2","3","BOSS"].forEach(s => {
+    const id = w + "-" + s, d = STORY_DEFS[id];
+    STORY_STAGES.push(Object.assign({ id, world:w, boss:(s === "BOSS"), ready:!!d, title:"" }, d || {}));
+  });
+}
+
 // ===== イベント一覧 =====
-// ここにイベントを追加・削除します（今は1つもありません）。
-// 書き方の例（// を外して、{ } の中身を書き換えます）：
+// ここにイベントを追加・削除します。
+// 書き方の例（{ } の中身を書き換えます）：
 //   {
 //     id: "event1",                  // 他と重ならない名前（必須）
 //     title: "イベント名",
@@ -763,10 +816,26 @@ const WORDS = WORDS_TEXT.split(/\s+/).filter(Boolean).map(s => {
 //     rules: ["ルール1", "ルール2"], // 省略可
 //     reward: "報酬の説明",          // 省略可
 //     from: "2026-12-24",            // 開始日（省略可）
-//     to: "2026-12-31"               // 終了日（省略可）
+//     to: "2026-12-31",              // 終了日（省略可）
+//     onChallenge: () => { ... }     // 挑戦ボタンを押したときの動き（省略すると「準備中」と出ます）
 //   },
 // from / to を書かなければ、常時開催になります。期間外のイベントは一覧に出ません。
 const EVENTS = [
+  {
+    id: "story",
+    title: "ストーリーモード",
+    tag: "常時開催",
+    summary: "CPUと戦ってステージを進めよう。獲得XPが通常の" + STORY_XP_MUL + "倍！",
+    desc: "ステージ1-1から" + STORY_WORLDS + "-BOSSまで、全" + (STORY_WORLDS * 4) + "ステージのCPU戦に挑戦します。\n※いまは試作版のため、挑戦できるのは1-1だけです。",
+    rules: [
+      "CPUとスコアアタック形式（60秒、1文字 = 1点）で勝負します",
+      "各ステージ、1日" + STORY_DAILY + "回まで挑戦できます（毎日0時にリセット）",
+      "対戦が始まった時点で1回分として数えます。途中でEscを押してやめても、1回分になります",
+      "ステージは 1-1 → 1-2 → 1-3 → 1-BOSS → 2-1 … → " + STORY_WORLDS + "-BOSS の順に追加されていきます"
+    ],
+    reward: "獲得XP ＝ （スコア − ミス×2）× " + STORY_XP_MUL + "。通常の" + STORY_XP_MUL + "倍のXPが手に入ります（XPが保存されるのは、ログイン中のみ）。",
+    onChallenge: () => goStorySelect()
+  }
 ];
 
 // ===== ゲーム設定（数字を変えると調整できます）=====
@@ -793,6 +862,7 @@ const FMT = {
 // ・スコアアタック系：XP = スコア − ミス×2
 // ・バトル形式（勝利）：XP = 150 − ミス×2
 // ・バトル形式（敗北・引き分け）：XP = 与えたダメージ − ミス×2
+// ・ストーリーモード：XP = （スコア − ミス×2）× STORY_XP_MUL
 const MAX_LV = 100;             // 最大レベル
 const XP_MISS = 2;              // ミス1回あたりのXP減点
 const XP_WIN_BASE = 150;        // バトル形式で勝ったときの基本XP
@@ -922,7 +992,7 @@ function setWord(t, E){
 // ===== 画面管理 =====
 const $ = id => document.getElementById(id);
 const el = {menu:$("menu"),attack:$("attack"),cpu:$("cpu"),online:$("online"),events:$("events"),
-  omenu:$("omenu"),ojoin:$("ojoin"),olobby:$("olobby"),elist:$("elist"),edetail:$("edetail"),
+  omenu:$("omenu"),ojoin:$("ojoin"),olobby:$("olobby"),elist:$("elist"),edetail:$("edetail"),sselect:$("sselect"),
   hud:$("hud"),time:$("time"),score:$("score"),miss:$("miss"),bar:$("bar"),barWrap:$("barWrap"),stage:$("stage"),
   ready:$("ready"),countdown:$("countdown"),countNum:$("countNum"),play:$("play"),result:$("result"),
   hint:$("hint"),wcount:$("wcount"),rScore:$("rScore"),rAcc:$("rAcc"),rKps:$("rKps"),rBest:$("rBest"),
@@ -937,9 +1007,9 @@ el.wcount.textContent = "収録語数 " + LIST.length + "語";
 const ATK_STATES = ["ready","count","playing","result"];
 const CPU_STATES = ["cready","ccount","cplaying","cwait","cresult"];
 const ON_STATES  = ["omenu","ojoin","olobby"];
-const EV_STATES  = ["elist","edetail"];
+const EV_STATES  = ["elist","edetail","sselect"];
 let state = "menu";
-let mode = "cpu";     // "cpu" か "online"（対戦画面の動作を切り替える）
+let mode = "cpu";     // "cpu" / "online" / "story"（対戦画面の動作を切り替える）
 
 const HINTS = {
   ready: "訓令式（si, tu など）もヘボン式（shi, tsu など）もOK ／ 最後の「ん」は n を2回（nn）／ 伸ばし棒は - キー",
@@ -955,7 +1025,8 @@ const HINTS = {
   ojoin: "6桁のコードを入力して Enter ／ Esc：戻る",
   olobby: "Esc：退出",
   elist: "Esc：メニューへ",
-  edetail: "Enter：挑戦する ／ Esc：一覧へ戻る"
+  edetail: "Enter：挑戦する ／ Esc：一覧へ戻る",
+  sselect: "ステージを選んで挑戦 ／ Esc：戻る"
 };
 const ONHINTS = {
   ccount: "Esc：ルームを退出（不戦敗）",
@@ -963,8 +1034,14 @@ const ONHINTS = {
   cwait: "結果を集計中…",
   cresult: ""
 };
+const STORYHINTS = {
+  ccount: "Esc：やめる（まだ挑戦回数は減りません）",
+  cplaying: "Esc：やめる（挑戦1回分として数えます）",
+  cresult: ""
+};
 function hintFor(s){
   if (mode === "online" && ONHINTS[s] !== undefined) return ONHINTS[s];
+  if (mode === "story" && STORYHINTS[s] !== undefined) return STORYHINTS[s];
   return HINTS[s] || "";
 }
 
@@ -980,7 +1057,7 @@ function show(s){
   el.countdown.hidden = (s !== "count");
   el.play.hidden = (s !== "playing");
   el.result.hidden = (s !== "result");
-  // 対戦画面（CPU・オンライン共通）
+  // 対戦画面（CPU・オンライン・ストーリー共通）
   const playing = (s === "cplaying" || s === "cwait");
   el.chud.hidden = !playing;
   el.cBarWrap.hidden = !playing;
@@ -996,6 +1073,7 @@ function show(s){
   // イベント
   el.elist.hidden = (s !== "elist");
   el.edetail.hidden = (s !== "edetail");
+  el.sselect.hidden = (s !== "sselect");
   const h = hintFor(s);
   el.hint.textContent = h; el.chint.textContent = h; el.ohint.textContent = h; el.evhint.textContent = h;
 }
@@ -1094,11 +1172,102 @@ function openEvent(id){
   if (body) body.scrollTop = 0;
 }
 function backToEventList(){ renderEvents(); show("elist"); }
-// 挑戦ボタン：イベントごとの内容は、イベントを追加するときに作ります
+// 挑戦ボタン：イベントごとに onChallenge で動きを決めます
 function challengeEvent(){
   if (!curEvent) return;
   if (typeof curEvent.onChallenge === "function") curEvent.onChallenge(curEvent);
   else notify("このイベントへの挑戦は準備中です。");
+}
+
+/* =========================================================
+   ストーリーモード
+   ========================================================= */
+let curStage = null;    // いま挑戦しているステージ
+let curCpu = null;      // いま戦っているCPUの設定（CPU対戦・ストーリー共通）
+
+// 1日の挑戦回数は、アカウントごと（ゲストは共通）にこのブラウザへ記録します
+const storyKey = () => "tw-story:" + (currentUser ? currentUser.uid : "guest");
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function storyData(){
+  const fresh0 = () => ({d: todayStr(), c: {}});
+  try {
+    const o = JSON.parse(safeGet(storyKey()) || "null");
+    if (!o || o.d !== todayStr() || typeof o.c !== "object" || !o.c) return fresh0();   // 日付が変わったらリセット
+    return o;
+  } catch (e) { return fresh0(); }
+}
+const storyLeft = id => Math.max(0, STORY_DAILY - ((storyData().c[id]) || 0));
+function storyConsume(id){
+  const o = storyData();
+  o.c[id] = (o.c[id] || 0) + 1;
+  safeSet(storyKey(), JSON.stringify(o));
+}
+
+function renderStory(){
+  const box = $("stWorlds");
+  box.textContent = "";
+  const readyN = STORY_STAGES.filter(s => s.ready).length;
+  $("stCount").textContent = "挑戦できるステージ " + readyN + " / " + STORY_STAGES.length;
+  $("stInfo").innerHTML = "CPUとスコアアタック形式（60秒）で勝負 ／ <b>ステージごとに1日" + STORY_DAILY + "回まで</b>（毎日0時にリセット）<br>" +
+    "獲得XPは <b>（スコア − ミス×2）× " + STORY_XP_MUL + "</b>" +
+    (currentUser ? "" : " ／ ゲストのためXPは保存されません（ログインすると貯まります）");
+  for (let w = 1; w <= STORY_WORLDS; w++) {
+    const wd = mk("div", "stworld");
+    wd.appendChild(mk("h3", "", "ワールド " + w));
+    const row = mk("div", "strow");
+    STORY_STAGES.filter(s => s.world === w).forEach(st => {
+      const b = mk("button", "sttile" + (st.boss ? " boss" : ""));
+      b.type = "button";
+      b.appendChild(mk("span", "stno", st.id));
+      if (st.ready) {
+        const left = storyLeft(st.id);
+        b.appendChild(mk("span", "sttl", st.title));
+        b.appendChild(mk("span", "stst" + (left ? "" : " out"), left ? "今日の残り " + left + " / " + STORY_DAILY + "回" : "今日は挑戦済み"));
+        b.onclick = () => startStory(st.id);
+      } else {
+        b.appendChild(mk("span", "sttl", "？？？"));
+        b.appendChild(mk("span", "stst", "準備中"));
+        b.disabled = true;
+      }
+      row.appendChild(b);
+    });
+    wd.appendChild(row);
+    box.appendChild(wd);
+  }
+}
+function goStorySelect(){
+  stopTimers();
+  renderStory();
+  show("sselect");
+  const w = $("stWorlds");
+  if (w) w.scrollTop = 0;
+}
+function startStory(id){
+  const st = STORY_STAGES.find(s => s.id === id);
+  if (!st || !st.ready) return;
+  if (storyLeft(id) <= 0) {
+    notify("このステージは、今日の挑戦回数（" + STORY_DAILY + "回）を使い切りました。また明日挑戦しよう！");
+    if (state === "sselect") renderStory();
+    return;
+  }
+  stopTimers();
+  mode = "story"; curStage = st;
+  let n = 3;
+  setCount(el.ccountNum, n); show("ccount");
+  cdTimer = setInterval(()=>{
+    n--;
+    if (n <= 0) { clearInterval(cdTimer); beginStory(); }
+    else setCount(el.ccountNum, n);
+  }, 1000);
+}
+function beginStory(){
+  const st = curStage;
+  if (storyLeft(st.id) <= 0) { notify("今日の挑戦回数を使い切りました。"); goStorySelect(); return; }
+  storyConsume(st.id);    // 対戦が始まった時点で、挑戦1回分として数える
+  beginDuel(st.cpu, "score", "ストーリー " + st.id, st.cpu.name, st.cpu.name);
 }
 
 /* =========================================================
@@ -1130,8 +1299,8 @@ function renderLvBox(){
 }
 
 let grantSeq = 0;
-// 対戦結果のXPを加算して、結果画面に表示する
-async function grantXp(boxId, rawGain){
+// 対戦結果のXPを加算して、結果画面に表示する（label：XPの横に出す小さな札）
+async function grantXp(boxId, rawGain, label){
   const box = $(boxId);
   const gainEl = box.querySelector(".xpgain"), lvEl = box.querySelector(".xplv"),
         barEl = box.querySelector(".xpbar"), barI = barEl.firstElementChild, noteEl = box.querySelector(".xpnote");
@@ -1139,6 +1308,7 @@ async function grantXp(boxId, rawGain){
   const token = String(++grantSeq);
   box.dataset.t = token; box.hidden = false; box.classList.remove("up");
   gainEl.textContent = "+" + num(gain) + " XP";
+  if (label) gainEl.appendChild(mk("small", "", label));
   lvEl.textContent = ""; noteEl.textContent = ""; barEl.hidden = true;
 
   if (!currentUser) { noteEl.textContent = "ゲストのためXPは保存されません。ログインするとXPが貯まってレベルが上がります。"; return; }
@@ -1236,7 +1406,7 @@ function attackKey(e){
 }
 
 /* =========================================================
-   対戦（CPU・オンライン共通の部分）
+   対戦（CPU・オンライン・ストーリー共通の部分）
    ========================================================= */
 let level = Math.min(5, Math.max(1, Number(safeGet("tw-level")) || 3));
 let fmt = (safeGet("tw-fmt") === "battle") ? "battle" : "score";   // CPU設定で選んだ形式
@@ -1281,6 +1451,7 @@ function judge(){
 }
 // 対戦で得られるXP
 function xpGainVersus(res){
+  if (mode === "story") return (P.score - P.miss * XP_MISS) * STORY_XP_MUL;                      // ストーリー：（スコア − ミス×2）× 2
   if (gfmt === "battle") {
     if (res === "win") return XP_WIN_BASE - P.miss * XP_MISS;                                   // 勝利：150 − ミス×2
     return Math.min(P.hit * CHAR_DAMAGE, BATTLE_HP) - P.miss * XP_MISS;                          // 敗北：与えたダメージ − ミス×2
@@ -1288,13 +1459,17 @@ function xpGainVersus(res){
   return P.score - P.miss * XP_MISS;                                                             // スコアアタック形式：スコア − ミス×2
 }
 function updateResultButtons(){
-  const on = (mode === "online"), host = (myRole === "host");
+  const on = (mode === "online"), host = (myRole === "host"), story = (mode === "story");
   const rb = $("cRetryBtn");
   const oppIn = !!(room && room.guestUid && room.guest);
   rb.hidden = on && !host;
-  rb.disabled = on && host && !oppIn;
-  $("cWaitNote").textContent = !on ? "" : host ? (oppIn ? "" : "相手が退出しました") : "ホストが次の対戦を始めるのを待っています";
-  $("cSetupBtn").textContent = on ? "ロビーへ（Esc）" : "設定へ（Esc）";
+  const storyLeftN = story && curStage ? storyLeft(curStage.id) : 0;
+  rb.disabled = (on && host && !oppIn) || (story && storyLeftN <= 0);
+  let note = "";
+  if (on) note = host ? (oppIn ? "" : "相手が退出しました") : "ホストが次の対戦を始めるのを待っています";
+  else if (story) note = storyLeftN > 0 ? "このステージの今日の残り挑戦回数：" + storyLeftN + "回" : "今日の挑戦回数を使い切りました。また明日挑戦しよう！";
+  $("cWaitNote").textContent = note;
+  $("cSetupBtn").textContent = on ? "ロビーへ（Esc）" : story ? "ステージ選択へ（Esc）" : "設定へ（Esc）";
 }
 function showResultUI(res, sub, oppLabel){
   const v = $("cVerdict");
@@ -1310,7 +1485,7 @@ function showResultUI(res, sub, oppLabel){
   el.chud.classList.remove("low"); el.cBarWrap.classList.remove("low");
   updateResultButtons();
   show("cresult");
-  grantXp("xpB", xpGainVersus(res));
+  grantXp("xpB", xpGainVersus(res), mode === "story" ? "イベント ×" + STORY_XP_MUL : "");
   if (mode === "online") checkRoundStart();
 }
 
@@ -1340,7 +1515,7 @@ function duelKey(e){
 }
 
 /* =========================================================
-   CPU対戦
+   CPU対戦（ストーリーモードもここの仕組みを使います）
    ========================================================= */
 function renderSetup(){
   document.querySelectorAll("#lvChips .chip").forEach(b => b.classList.toggle("on", Number(b.dataset.lv) === level));
@@ -1362,27 +1537,32 @@ function startCpuCountdown(){
     else setCount(el.ccountNum, n);
   }, 1000);
 }
-function beginCpu(){
-  const L = LV[level];
-  gfmt = fmt;
+// 対戦を始める（CPU対戦・ストーリー共通）
+//   cp：CPUの設定 / f：形式 / hudFmt・hudOpp：上部の表示 / sideName：右画面の名前
+function beginDuel(cp, f, hudFmt, hudOpp, sideName){
+  curCpu = cp; gfmt = f;
   climit = FMT[gfmt].time; cleft = climit;
   P = fresh(); C = fresh();
   el.duel.classList.toggle("score", gfmt === "score");
-  el.cFmt.textContent = FMT[gfmt].name;
-  el.cOpp.textContent = "CPU Lv." + level + " " + L.name;
-  $("cName").textContent = "CPU Lv." + level;
+  el.cFmt.textContent = hudFmt;
+  el.cOpp.textContent = hudOpp;
+  $("cName").textContent = sideName;
   show("cplaying");
   setWord(pT, PE); setWord(cT, CE);
   renderDuel(); updateCpuHud();
   timer = setInterval(()=>{ cleft--; updateCpuHud(); if (cleft <= 0) endCpu(); }, 1000);
-  cpuTimer = setTimeout(cpuLoop, cpuDelay(L) + 300);
+  cpuTimer = setTimeout(cpuLoop, cpuDelay(cp) + 300);
+}
+function beginCpu(){
+  const L = LV[level];
+  beginDuel(L, fmt, FMT[fmt].name, "CPU Lv." + level + " " + L.name, "CPU Lv." + level);
 }
 function cpuDelay(L){ return 1000 / L.kps * (0.7 + Math.random() * 0.6); }
 
 // CPUの動き（1文字ごとに得点・ダメージ）
 function cpuLoop(){
-  if (state !== "cplaying" || mode !== "cpu") return;
-  const L = LV[level];
+  if (state !== "cplaying" || mode === "online") return;
+  const L = curCpu;
   let extra = 0;
   if (Math.random() < L.miss) {
     C.miss++;
@@ -1404,6 +1584,11 @@ function cpuLoop(){
 function endCpu(){
   if (state !== "cplaying") return;
   stopTimers();
+  if (mode === "story") {
+    const st = curStage;
+    showResultUI(judge(), "ストーリー " + st.id + "「" + st.title + "」 ／ " + FMT.score.name, st.cpu.name);
+    return;
+  }
   const L = LV[level];
   showResultUI(judge(), "CPU Lv." + level + "「" + L.name + "」 ／ " + FMT[gfmt].name, "CPU Lv." + level);
 }
@@ -1769,10 +1954,13 @@ document.addEventListener("keydown", e=>{
   }
   if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
   const online = (mode === "online");
+  const story = (mode === "story");
 
   if (e.key === "Escape") {
     if (state === "edetail") backToEventList();
+    else if (state === "sselect") show("edetail");
     else if (state === "elist") toMenu();
+    else if (story && (state === "ccount" || state === "cplaying" || state === "cresult")) goStorySelect();
     else if (state === "count" || state === "playing" || state === "result") toReady();
     else if (state === "ready" || state === "cready" || state === "omenu") toMenu();
     else if (state === "ojoin") { if (document.activeElement) document.activeElement.blur(); show("omenu"); }
@@ -1786,7 +1974,7 @@ document.addEventListener("keydown", e=>{
     if (e.key === "Enter" && !e.repeat) { e.preventDefault(); challengeEvent(); }
     return;
   }
-  if (state === "elist") return;
+  if (state === "elist" || state === "sselect") return;
   if (state === "ojoin") return;   // コード入力中はゲームのキー操作をしない
   if (state === "ready" || state === "result") {
     if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startCountdown(); }
@@ -1803,7 +1991,12 @@ document.addEventListener("keydown", e=>{
     return;
   }
   if (state === "cresult") {
-    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); if (online) hostStart(); else startCpuCountdown(); }
+    if (e.key === "Enter" && !e.repeat) {
+      e.preventDefault();
+      if (online) hostStart();
+      else if (story) startStory(curStage.id);
+      else startCpuCountdown();
+    }
     return;
   }
   if (state === "playing") attackKey(e);
@@ -1819,8 +2012,16 @@ $("toReadyBtn").onclick = toReady;
 $("goCpu").onclick = toCpuSetup;
 $("cStartBtn").onclick = startCpuCountdown;
 $("cBackBtn").onclick = toMenu;
-$("cRetryBtn").onclick = () => { if (mode === "online") hostStart(); else startCpuCountdown(); };
-$("cSetupBtn").onclick = () => { if (mode === "online") toLobby(); else toCpuSetup(); };
+$("cRetryBtn").onclick = () => {
+  if (mode === "online") hostStart();
+  else if (mode === "story") startStory(curStage.id);
+  else startCpuCountdown();
+};
+$("cSetupBtn").onclick = () => {
+  if (mode === "online") toLobby();
+  else if (mode === "story") goStorySelect();
+  else toCpuSetup();
+};
 document.querySelectorAll("#lvChips .chip").forEach(b => b.onclick = () => setLevel(Number(b.dataset.lv)));
 document.querySelectorAll("#cready .fmt").forEach(b => b.onclick = () => setFmt(b.dataset.fmt));
 
@@ -1843,11 +2044,12 @@ document.querySelectorAll(".ofmt").forEach(b => b.onclick = () => {
   window.TWNet.setFmt(roomCode, b.dataset.ofmt).catch(e => notify(netError(e)));
 });
 
-// イベント
+// イベント・ストーリー
 $("goEvents").onclick = goEvents;
 $("evBack").onclick = toMenu;
 $("dBack").onclick = backToEventList;
 $("dGo").onclick = challengeEvent;
+$("stBack").onclick = () => show("edetail");
 
 resetStats();
 renderSetup();
