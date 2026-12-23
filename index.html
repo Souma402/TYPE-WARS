@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TYPE-WARS v1.5.0</title>
+<title>TYPE-WARS v1.6.0</title>
 <script>
 // ★★★ Firebaseの設定（ここだけ書き換えてください）★★★
 window.TW_FIREBASE_CONFIG = {
@@ -22,7 +22,7 @@ window.TW_FIREBASE_CONFIG = {
 <style>
 :root{
   --bg:#0d1018; --tx:#ece9e2; --dim:#8c92a4; --line:rgba(255,255,255,.1);
-  --acc:#9ad0ff; --acc2:#ffb79a; --acc3:#e8c46a; --ok:#8be0b0; --ng:#ff7a7a;
+  --acc:#9ad0ff; --acc2:#ffb79a; --acc3:#e8c46a; --hot:#ff8da0; --ok:#8be0b0; --ng:#ff7a7a;
   --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
   --disp:"Unbounded","Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
@@ -119,11 +119,11 @@ body{
 }
 .logo h1 i{font-style:normal; color:var(--acc)}
 .logo p{margin:clamp(10px,2vh,20px) 0 0; color:var(--dim); font-size:clamp(.85rem,1.8vh,1.05rem); letter-spacing:.12em}
-.slabs{display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(12px,1.6vw,24px)}
+.slabs{display:grid; grid-template-columns:repeat(5,1fr); gap:clamp(10px,1.4vw,20px)}
 .slab{
   position:relative; overflow:hidden; text-align:left; font:inherit; color:var(--tx); cursor:pointer;
   display:flex; flex-direction:column; justify-content:flex-end; gap:.5em;
-  min-height:clamp(150px,30vh,260px); padding:clamp(16px,2vw,28px);
+  min-height:clamp(150px,30vh,260px); padding:clamp(14px,1.6vw,26px);
   background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:24px;
   transition:transform .2s, border-color .2s, background .2s;
 }
@@ -133,15 +133,17 @@ body{
 .slab.warm:not(:disabled):hover{border-color:rgba(255,183,154,.8)}
 .slab.cool{background:linear-gradient(160deg, rgba(139,224,176,.18), rgba(139,224,176,.04)); border-color:rgba(139,224,176,.4)}
 .slab.cool:not(:disabled):hover{border-color:rgba(139,224,176,.85)}
+.slab.hot{background:linear-gradient(160deg, rgba(255,110,130,.2), rgba(255,110,130,.04)); border-color:rgba(255,110,130,.45)}
+.slab.hot:not(:disabled):hover{border-color:rgba(255,110,130,.9)}
 .slab.gold{background:linear-gradient(160deg, rgba(232,196,106,.2), rgba(232,196,106,.04)); border-color:rgba(232,196,106,.42)}
 .slab.gold:not(:disabled):hover{border-color:rgba(232,196,106,.9)}
 .slab::after{
   content:attr(data-deco); position:absolute; right:.06em; bottom:-.12em;
-  font-family:var(--disp); font-weight:800; font-size:clamp(5rem,min(11vw,24vh),9rem); line-height:1;
+  font-family:var(--disp); font-weight:800; font-size:clamp(4.5rem,min(10vw,22vh),8rem); line-height:1;
   color:transparent; -webkit-text-stroke:1.5px rgba(255,255,255,.13); pointer-events:none;
 }
-.slab .t{position:relative; font-weight:900; font-size:clamp(1.05rem,min(1.9vw,3vh),1.5rem)}
-.slab .d{position:relative; color:var(--dim); font-size:clamp(.76rem,1.5vh,.92rem); line-height:1.5}
+.slab .t{position:relative; font-weight:900; font-size:clamp(1rem,min(1.6vw,3vh),1.4rem)}
+.slab .d{position:relative; color:var(--dim); font-size:clamp(.74rem,1.5vh,.9rem); line-height:1.5}
 .slab:disabled{cursor:not-allowed; opacity:.55}
 
 /* ---------- レベル・XP ---------- */
@@ -185,6 +187,7 @@ body{
 .title{font-family:var(--disp); font-weight:800; font-size:clamp(1.5rem,min(4.4vw,6vh),2.8rem); line-height:1.2}
 .lead{color:var(--dim); font-weight:500; font-size:clamp(.85rem,min(2vw,2.2vh),1.1rem); letter-spacing:.06em}
 .lead.small{font-size:clamp(.72rem,1.5vh,.88rem); margin-top:-.8em}
+.pre{white-space:pre-line; line-height:1.9}
 .btns{display:flex; gap:clamp(10px,1.6vw,16px); justify-content:center; flex-wrap:wrap; margin-top:clamp(4px,1.4vh,14px)}
 .count{font-family:var(--disp); font-weight:800; font-size:clamp(5rem,min(20vw,26vh),9rem); line-height:1; color:var(--acc); animation:pop .9s ease-out}
 @keyframes pop{0%{transform:scale(1.35); opacity:0}25%{opacity:1}100%{transform:scale(.92)}}
@@ -362,11 +365,59 @@ body{
 .field-box .yomi{font-size:clamp(.7rem,min(1.4vw,2.2vh),1rem)}
 .field-box .romaji{font-size:clamp(.9rem,min(2vw,3.6vh),1.7rem)}
 .cpu .romaji .done{color:var(--acc2)}
-.foot{display:flex; justify-content:space-between; color:var(--dim); font-weight:700; font-size:clamp(.72rem,1.5vh,.88rem)}
+.foot{display:flex; justify-content:space-between; gap:10px; color:var(--dim); font-weight:700; font-size:clamp(.72rem,1.5vh,.88rem)}
 .foot b{color:var(--tx); font-family:var(--disp); font-weight:600}
 .side.miss{animation:shake .15s}
 .side.hurt{animation:hurt .25s}
 @keyframes hurt{0%{background:rgba(255,90,90,.18)}100%{background:rgba(255,255,255,.035)}}
+
+/* ---------- バトルロイヤル ---------- */
+#br{max-width:1500px; padding:clamp(10px,2.4vh,28px) clamp(10px,2vw,28px); gap:clamp(8px,1.4vh,14px)}
+#br.medead::before{content:""; position:fixed; inset:0; background:rgba(190,30,40,.2); pointer-events:none; z-index:-1}
+#brhud .m b{font-size:clamp(1rem,2.6vh,1.5rem)}
+#brsetup,#brend{justify-content:safe center; overflow-y:auto}
+#brend>*{flex:none}
+#brsetup .title{color:var(--hot)}
+.rngrow{display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap}
+.rnglab{color:var(--dim); font-weight:800; font-size:clamp(.78rem,1.6vh,.95rem); min-width:2.4em; text-align:right}
+.brgrid{flex:1; min-height:0; display:grid; grid-template-columns:clamp(118px,15vw,210px) minmax(0,1fr) clamp(118px,15vw,210px); gap:clamp(8px,1.4vw,18px)}
+.brcol{display:grid; grid-template-rows:repeat(10,minmax(0,1fr)); gap:clamp(3px,.8vh,8px); min-height:0; min-width:0}
+.mini{
+  display:flex; align-items:center; gap:6px; min-width:0; min-height:0; overflow:hidden;
+  padding:0 clamp(6px,.8vw,12px); border-radius:9px; border:2px solid var(--line); background:rgba(255,255,255,.035);
+  font-size:clamp(.55rem,1.5vh,.82rem); font-weight:800; line-height:1; white-space:nowrap;
+}
+.mini .ml{color:var(--dim); font-weight:700}
+.mini .ms{margin-left:auto; font-family:var(--disp); font-weight:600; font-variant-numeric:tabular-nums}
+.mini.top{border-color:var(--acc3); background:rgba(232,196,106,.1)}
+.mini.low{border-color:var(--ng); background:rgba(255,90,90,.1)}
+.mini.dead{border-color:#ff6b6b; background:#b3202c; color:#fff}
+.mini.dead .ml{color:rgba(255,255,255,.78)}
+.brme{position:relative}
+.brme.top{border-color:var(--acc3); box-shadow:inset 0 0 0 2px var(--acc3)}
+.brme.low{border-color:var(--ng); box-shadow:inset 0 0 0 2px var(--ng)}
+.brrank{color:var(--dim); font-weight:800; font-size:clamp(.8rem,1.8vh,1rem)}
+.brme .field-box .jp{font-size:clamp(1.8rem,min(5vw,9vh),4.4rem)}
+.brme .field-box .yomi{font-size:clamp(.8rem,2.2vh,1.2rem)}
+.brme .field-box .romaji{font-size:clamp(1.1rem,min(3vw,5vh),2.4rem)}
+.brdead{
+  position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.6em;
+  text-align:center; padding:16px; color:#fff; border-radius:inherit;
+  background:linear-gradient(160deg,#c0262f,#7c1219);
+}
+.brdead .bdt{font-family:var(--disp); font-weight:800; font-size:clamp(2.2rem,min(8vw,12vh),5rem); line-height:1}
+.brdead .bds{font-weight:800; font-size:clamp(.9rem,2.2vh,1.3rem); line-height:1.8; white-space:pre-line}
+.brlist{
+  width:min(100%,560px); max-height:min(36vh,340px); overflow-y:auto; display:flex; flex-direction:column; gap:4px;
+  text-align:left; padding:8px; border:1px solid var(--line); border-radius:14px; background:rgba(0,0,0,.15);
+}
+.brrow{display:grid; grid-template-columns:3.4em minmax(0,1fr) auto; align-items:center; gap:10px; padding:.45em .7em; border-radius:9px; font-weight:800; font-size:clamp(.74rem,1.7vh,.95rem)}
+.brrow .rk{font-family:var(--disp); font-weight:600}
+.brrow:nth-child(-n+3) .rk{color:var(--acc3)}
+.brrow .nm{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.brrow .sc{font-family:var(--disp); font-weight:600; font-variant-numeric:tabular-nums; color:var(--dim)}
+.brrow.me{background:rgba(154,208,255,.16); outline:1px solid var(--acc)}
+.brrow.me .sc{color:var(--acc)}
 
 /* ---------- 対戦結果 ---------- */
 .verdict{font-family:var(--disp); font-weight:800; font-size:clamp(2.2rem,min(9vw,12vh),4.6rem); line-height:1}
@@ -379,8 +430,8 @@ body{
 .vs .p small{color:var(--dim); font-size:clamp(.72rem,1.5vh,.88rem)}
 .vs .mid{font-family:var(--disp); font-weight:800; color:var(--dim); font-size:clamp(.9rem,2vh,1.2rem)}
 
-@media (max-width:1000px){
-  .slabs{grid-template-columns:repeat(2,1fr)}
+@media (max-width:1100px){
+  .slabs{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:760px){
   .slabs{grid-template-columns:1fr}
@@ -391,6 +442,8 @@ body{
   .ufteams,.ufvs{grid-template-columns:1fr}
   .ufvs .mid{display:none}
   .side{padding:12px 10px; border-radius:18px}
+  .brgrid{grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}
+  .brme{grid-column:1/-1; order:-1}
 }
 @media (max-width:560px){
   .acct{flex-direction:column; align-items:flex-end; gap:6px}
@@ -428,6 +481,9 @@ body{
     </button>
     <button class="slab cool" id="goOnline" data-deco="NET">
       <span class="t">オンライン対戦</span><span class="d">ルームを作って友達と勝負</span>
+    </button>
+    <button class="slab hot" id="goBr" data-deco="乱">
+      <span class="t">バトルロイヤル</span><span class="d">21人で生き残りをかけて勝負</span>
     </button>
     <button class="slab gold" id="goEvents" data-deco="祭">
       <span class="t">イベント</span><span class="d">期間限定のイベントに挑戦</span>
@@ -628,6 +684,74 @@ body{
     </div>
   </div>
   <p class="hint" id="ohint"></p>
+</section>
+
+<!-- バトルロイヤル（21人：あなた＋CPU20人）。オンライン通信は使いません -->
+<section id="br" class="screen wide" hidden>
+  <div class="hud" id="brhud" hidden>
+    <div class="m"><span>残り人数</span><b id="brAlive">21</b></div>
+    <div class="m time"><span>次の脱落まで</span><b id="brNext">10</b></div>
+    <div class="m"><span>あなたの順位</span><b id="brRankHud">1位</b></div>
+  </div>
+  <div class="bar" id="brBarWrap" hidden><i id="brBar"></i></div>
+
+  <div class="stage" id="brstage">
+    <!-- 設定 -->
+    <div class="pane" id="brsetup">
+      <div class="title">バトルロイヤル</div>
+      <div class="lead pre" id="brDesc"></div>
+      <div class="group">
+        <div class="lead">CPUのレベルの範囲（CPU20人が、この範囲からランダムに決まります）</div>
+        <div class="rngrow"><span class="rnglab">最小</span><div class="chips" id="brMinChips"></div></div>
+        <div class="rngrow"><span class="rnglab">最大</span><div class="chips" id="brMaxChips"></div></div>
+        <div class="lvinfo" id="brInfo"></div>
+      </div>
+      <div class="btns">
+        <button class="btn" id="brStart" type="button">スタート（Enter）</button>
+        <button class="btn sub" id="brBack" type="button">メニューへ（Esc）</button>
+      </div>
+    </div>
+    <!-- カウントダウン -->
+    <div class="pane" id="brcount" hidden>
+      <div class="count" id="brCountNum">3</div>
+    </div>
+    <!-- 最終結果 -->
+    <div class="pane" id="brend" hidden>
+      <div class="verdict" id="brVerdict">VICTORY</div>
+      <div class="lead" id="brSub"></div>
+      <div class="xpbox" id="xpR" hidden>
+        <div class="xprow"><span class="xpgain"></span><span class="xplv"></span></div>
+        <div class="xpbar"><i></i></div>
+        <div class="xpnote"></div>
+      </div>
+      <div class="brlist" id="brList"></div>
+      <div class="btns">
+        <button class="btn" id="brRetry" type="button">もう一度（Enter）</button>
+        <button class="btn sub" id="brSetupBtn" type="button">設定へ（Esc）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 対戦中：中央が自分、左右にCPU10人ずつ -->
+  <div class="brgrid" id="brgrid" hidden>
+    <div class="brcol" id="brL"></div>
+    <div class="side me brme" id="brMe">
+      <div class="who"><span class="name">あなた</span><span class="tag" id="brMeTag">0 点</span></div>
+      <div class="brrank" id="brMeRank"></div>
+      <div class="field-box">
+        <div class="jp" id="brJp"></div>
+        <div class="yomi" id="brYomi"></div>
+        <div class="romaji" id="brRomaji"></div>
+      </div>
+      <div class="foot"><span>ミス <b id="brMiss">0</b></span><span id="brMeNote"></span></div>
+      <div class="brdead" id="brDead" hidden>
+        <div class="bdt">脱落</div>
+        <div class="bds" id="brDeadSub"></div>
+      </div>
+    </div>
+    <div class="brcol" id="brR"></div>
+  </div>
+  <p class="hint" id="brhint"></p>
 </section>
 
 <!-- イベント（一覧・詳細・ストーリー・ユナイトフェス）。オンライン通信は使いません -->
@@ -905,6 +1029,7 @@ const BATTLE_TIME = 90;         // バトル形式の制限時間（秒）
 const CHAR_DAMAGE = 1;          // バトル形式：正しく1文字打つごとに相手に与えるダメージ
 const MISS_DAMAGE = 2;          // バトル形式：ミスしたときに自分が受けるダメージ
 // CPUのレベル：kps=1秒あたりの打鍵数 / miss=ミス率 / pause=単語の切れ目の間（ミリ秒）
+// ※ レベル6などを足すと、バトルロイヤルの「CPUのレベルの範囲」のボタンも自動で増えます
 const LV = {
   1:{name:"初心者",   kps:1.8, miss:0.14,  pause:700},
   2:{name:"やさしい", kps:2.8, miss:0.09,  pause:500},
@@ -916,6 +1041,18 @@ const FMT = {
   score:{name:"スコアアタック形式", time:TIME_LIMIT},
   battle:{name:"バトル形式", time:BATTLE_TIME}
 };
+const LV_KEYS = Object.keys(LV).map(Number).sort((a, b) => a - b);
+
+// ===== バトルロイヤルの設定 =====
+// 人数は21人（あなた＋CPU20人）固定です（画面が「左10人・中央あなた・右10人」のため）
+const BR_N = 21, BR_CPU = 20;
+const BR_INTERVAL = 10;         // 何秒ごとにスコア最下位が脱落するか（動作確認のときは 3 などにすると早く終わります）
+const BR_XP_BASE = 23;          // 獲得XP ＝ (BR_XP_BASE − 最終順位) × BR_XP_UNIT
+const BR_XP_UNIT = 100;
+const BR_LV_MIN = 1, BR_LV_MAX = 5;   // CPUレベルの範囲の初期値（画面でも変えられます）
+let brMin = LV_KEYS.includes(Number(safeGet("tw-brmin"))) ? Number(safeGet("tw-brmin")) : BR_LV_MIN;
+let brMax = LV_KEYS.includes(Number(safeGet("tw-brmax"))) ? Number(safeGet("tw-brmax")) : BR_LV_MAX;
+if (brMin > brMax) brMax = brMin;
 
 // ===== 効果音の設定 =====
 const SFX_ON  = true;   // false にすると、効果音が全部消えます
@@ -992,7 +1129,7 @@ for (let w = 1; w <= STORY_WORLDS; w++) {
 
 // ===== ユナイトフェスの設定（剣道の勝ち抜き戦）=====
 // XP：倒した人数 × UF_XP_PER ＋（全員倒してクリアしたら）UF_XP_CLEAR
-// 最大は 5 vs 5 でクリアしたときの1200XP。XP_MAX_GAIN と、Firebaseのルールの上限（1回で+1200まで）を超えないようにしてください
+// 最大は 5 vs 5 でクリアしたときの1200XP（XP_MAX_GAIN を超えないようにしてください）
 const UF_XP_PER = 200;
 const UF_XP_CLEAR = 200;
 const ufXp = (kills, win) => kills * UF_XP_PER + (win ? UF_XP_CLEAR : 0);
@@ -1059,10 +1196,11 @@ const EVENTS = [
 // ・バトル形式（敗北・引き分け）：XP = 与えたダメージ − ミス×2
 // ・ストーリーモード：XP = （スコア − ミス×2）× STORY_XP_MUL
 // ・ユナイトフェス：XP = 倒した人数 × UF_XP_PER ＋（クリアしたら）UF_XP_CLEAR
+// ・バトルロイヤル：XP = (BR_XP_BASE − 最終順位) × BR_XP_UNIT（1位で2200XP）
 const MAX_LV = 100;             // 最大レベル
 const XP_MISS = 2;              // ミス1回あたりのXP減点
 const XP_WIN_BASE = 150;        // バトル形式で勝ったときの基本XP
-const XP_MAX_GAIN = 1200;       // 1回で得られるXPの上限（不正防止。Firebaseのルールも1回1200まで）
+const XP_MAX_GAIN = 2200;       // 1回で得られるXPの上限（バトルロイヤル1位の2200XPまで）
 // レベルL → L+1 に必要なXP ＝ XP_BASE × L^XP_POW + XP_ADD（5刻みに丸める）
 const XP_BASE = 10, XP_POW = 1.6, XP_ADD = 100;
 const needXp = L => Math.round((XP_BASE * Math.pow(L, XP_POW) + XP_ADD) / 5) * 5;
@@ -1190,6 +1328,8 @@ const $ = id => document.getElementById(id);
 const el = {menu:$("menu"),attack:$("attack"),cpu:$("cpu"),online:$("online"),events:$("events"),
   omenu:$("omenu"),ojoin:$("ojoin"),olobby:$("olobby"),elist:$("elist"),edetail:$("edetail"),sselect:$("sselect"),
   ufsetup:$("ufsetup"),ufbreak:$("ufbreak"),ufend:$("ufend"),
+  br:$("br"),brsetup:$("brsetup"),brcount:$("brcount"),brend:$("brend"),brstage:$("brstage"),
+  brgrid:$("brgrid"),brhud:$("brhud"),brBarWrap:$("brBarWrap"),brhint:$("brhint"),
   hud:$("hud"),time:$("time"),score:$("score"),miss:$("miss"),bar:$("bar"),barWrap:$("barWrap"),stage:$("stage"),
   ready:$("ready"),countdown:$("countdown"),countNum:$("countNum"),play:$("play"),result:$("result"),
   hint:$("hint"),wcount:$("wcount"),rScore:$("rScore"),rAcc:$("rAcc"),rKps:$("rKps"),rBest:$("rBest"),
@@ -1199,14 +1339,17 @@ const el = {menu:$("menu"),attack:$("attack"),cpu:$("cpu"),online:$("online"),ev
 const AE = {jp:$("jp"), yomi:$("yomi"), romaji:$("romaji")};
 const PE = {jp:$("pJp"), yomi:$("pYomi"), romaji:$("pRomaji")};
 const CE = {jp:$("cJp"), yomi:$("cYomi"), romaji:$("cRomaji")};
+const BE = {jp:$("brJp"), yomi:$("brYomi"), romaji:$("brRomaji")};
 el.wcount.textContent = "収録語数 " + LIST.length + "語";
 
 const ATK_STATES = ["ready","count","playing","result"];
 const CPU_STATES = ["cready","ccount","cplaying","cwait","cresult"];
 const ON_STATES  = ["omenu","ojoin","olobby"];
 const EV_STATES  = ["elist","edetail","sselect","ufsetup","ufbreak","ufend"];
+const BR_STATES  = ["brsetup","brcount","brplay","brend"];
 let state = "menu";
-let mode = "cpu";     // "cpu" / "online" / "story" / "uf"（対戦画面の動作を切り替える）
+let mode = "cpu";     // "cpu" / "online" / "story" / "uf" / "br"（対戦画面の動作を切り替える）
+let br = null;        // バトルロイヤルの進行状況（遊んでいないときは null）
 
 const HINTS = {
   ready: "訓令式（si, tu など）もヘボン式（shi, tsu など）もOK ／ 最後の「ん」は n を2回（nn）／ 伸ばし棒は - キー",
@@ -1226,7 +1369,11 @@ const HINTS = {
   sselect: "ステージを選んで挑戦 ／ Esc：戻る",
   ufsetup: "←→ または 3 / 5：人数 ／ Enter：スタート ／ Esc：戻る",
   ufbreak: "Enter：次の試合へ ／ Esc：あきらめる（XPは貰えません）",
-  ufend: ""
+  ufend: "",
+  brsetup: "Enter：スタート ／ Esc：メニューへ",
+  brcount: "Esc：やめる",
+  brplay: "Esc：やめる（XPは貰えません）",
+  brend: ""
 };
 const ONHINTS = {
   ccount: "Esc：ルームを退出（不戦敗）",
@@ -1244,10 +1391,15 @@ const UFHINTS = {
   cplaying: "Esc：あきらめる（XPは貰えません）"
 };
 function hintFor(s){
+  if (s === "brplay" && br && !br.players[0].alive) return "脱落しました。最後まで観戦します（Escは使えません）";
   if (mode === "online" && ONHINTS[s] !== undefined) return ONHINTS[s];
   if (mode === "story" && STORYHINTS[s] !== undefined) return STORYHINTS[s];
   if (mode === "uf" && UFHINTS[s] !== undefined) return UFHINTS[s];
   return HINTS[s] || "";
+}
+function setHints(h){
+  el.hint.textContent = h; el.chint.textContent = h; el.ohint.textContent = h;
+  el.evhint.textContent = h; el.brhint.textContent = h;
 }
 
 function show(s){
@@ -1257,6 +1409,7 @@ function show(s){
   el.cpu.hidden = !CPU_STATES.includes(s);
   el.online.hidden = !ON_STATES.includes(s);
   el.events.hidden = !EV_STATES.includes(s);
+  el.br.hidden = !BR_STATES.includes(s);
   // スコアアタック
   el.ready.hidden = (s !== "ready");
   el.countdown.hidden = (s !== "count");
@@ -1282,8 +1435,17 @@ function show(s){
   el.ufsetup.hidden = (s !== "ufsetup");
   el.ufbreak.hidden = (s !== "ufbreak");
   el.ufend.hidden = (s !== "ufend");
-  const h = hintFor(s);
-  el.hint.textContent = h; el.chint.textContent = h; el.ohint.textContent = h; el.evhint.textContent = h;
+  // バトルロイヤル
+  const brp = (s === "brplay");
+  el.brhud.hidden = !brp;
+  el.brBarWrap.hidden = !brp;
+  el.brgrid.hidden = !brp;
+  el.brstage.hidden = brp;
+  el.brsetup.hidden = (s !== "brsetup");
+  el.brcount.hidden = (s !== "brcount");
+  el.brend.hidden = (s !== "brend");
+  el.br.classList.toggle("medead", brp && !!br && !br.players[0].alive);
+  setHints(hintFor(s));
 }
 
 let timer, cdTimer, cpuTimer, waitTimer, sendTimer;
@@ -1932,6 +2094,215 @@ function endCpu(){
 }
 
 /* =========================================================
+   バトルロイヤル（21人：あなた＋CPU20人 ／ スコアアタック形式）
+   BR_INTERVAL秒ごとにスコア最下位が脱落し、最後の1人になるまで続きます
+   ========================================================= */
+const brT = new Typer();
+const pad2 = n => String(n).padStart(2, "0");
+// 順位の比べ方：スコアが多い → 同点なら先にその点数に届いた方 → それも同じならランダム
+const brCmp = (a, b) => (b.score - a.score) || (a.at - b.at) || (a.tb - b.tb);
+const brLabel = p => p.me ? "あなた" : "No." + pad2(p.id) + "（Lv." + p.lv + "）";
+const brFullName = p => p.me ? "あなた（" + myName() + "）" : "CPU No." + pad2(p.id) + " Lv." + p.lv;
+
+function saveBr(){ safeSet("tw-brmin", brMin); safeSet("tw-brmax", brMax); }
+function setBrMin(n){ brMin = n; if (brMax < n) brMax = n; saveBr(); renderBrSetup(); }
+function setBrMax(n){ brMax = n; if (brMin > n) brMin = n; saveBr(); renderBrSetup(); }
+function buildBrChips(){
+  [["brMinChips", setBrMin], ["brMaxChips", setBrMax]].forEach(([id, fn]) => {
+    const box = $(id); box.textContent = "";
+    LV_KEYS.forEach(k => {
+      const b = mk("button", "chip", "Lv." + k);
+      b.type = "button"; b.dataset.lv = k;
+      b.onclick = () => fn(k);
+      box.appendChild(b);
+    });
+  });
+}
+function renderBrSetup(){
+  $("brDesc").textContent =
+    BR_N + "人（あなた＋CPU " + BR_CPU + "人）のスコアアタック形式（1文字 = 1点）\n" +
+    BR_INTERVAL + "秒ごとにスコア最下位が脱落し、最後の1人になるまで続きます\n" +
+    "獲得XP ＝ (" + BR_XP_BASE + " − 最終順位) × " + BR_XP_UNIT + "（1位で" + num((BR_XP_BASE - 1) * BR_XP_UNIT) + "XP、" + BR_N + "位でも" + num((BR_XP_BASE - BR_N) * BR_XP_UNIT) + "XP）\n" +
+    "脱落しても最後まで観戦します（途中でEscを押してやめると、XPは貰えません）";
+  document.querySelectorAll("#brMinChips .chip").forEach(b => b.classList.toggle("on", Number(b.dataset.lv) === brMin));
+  document.querySelectorAll("#brMaxChips .chip").forEach(b => b.classList.toggle("on", Number(b.dataset.lv) === brMax));
+  $("brInfo").innerHTML = brMin === brMax
+    ? "CPU " + BR_CPU + "人は、全員 <b>Lv." + brMin + " " + LV[brMin].name + "</b>"
+    : "CPU " + BR_CPU + "人は、<b>Lv." + brMin + " " + LV[brMin].name + "</b> 〜 <b>Lv." + brMax + " " + LV[brMax].name + "</b> の範囲でランダムに決まります";
+}
+function goBrSetup(){ stopTimers(); br = null; mode = "br"; renderBrSetup(); show("brsetup"); }
+
+function startBR(){
+  stopTimers(); mode = "br"; br = null;
+  let n = 3;
+  setCount($("brCountNum"), n); show("brcount");
+  cdTimer = setInterval(()=>{
+    n--;
+    if (n <= 0) { clearInterval(cdTimer); beginBR(); }
+    else setCount($("brCountNum"), n);
+  }, 1000);
+}
+function beginBR(){
+  const pool = LV_KEYS.filter(k => k >= brMin && k <= brMax);
+  const ps = [{id:0, me:true, lv:0, score:0, miss:0, at:0, tb:Math.random(), alive:true, rank:0}];
+  for (let i = 1; i <= BR_CPU; i++) {
+    const lv = pool[Math.floor(Math.random() * pool.length)], L = LV[lv];
+    ps.push({
+      id:i, me:false, lv, score:0, miss:0, at:0, tb:Math.random(), alive:true, rank:0,
+      kps:L.kps * (0.85 + Math.random() * 0.3),    // 同じレベルでも、少しずつ速さが違います
+      mr:L.miss, pause:L.pause,
+      next:300 + Math.random() * 700,              // 最初の1打を打つ時刻（ミリ秒）
+      wl:3 + Math.floor(Math.random() * 7)         // いまの単語の残り文字数
+    });
+  }
+  br = {t0:performance.now(), elimAt:BR_INTERVAL * 1000, players:ps, log:"", done:false};
+  buildMinis();
+  $("brDead").hidden = true;
+  $("brMeNote").textContent = "";
+  $("brMe").classList.remove("top", "low");
+  show("brplay");
+  setWord(brT, BE);
+  brRender();
+  timer = setInterval(brTick, 100);
+}
+// 左右の小さな画面（CPU20人）を作る
+function buildMinis(){
+  const L = $("brL"), R = $("brR");
+  L.textContent = ""; R.textContent = "";
+  br.players.forEach(p => {
+    if (p.me) return;
+    const root = mk("div", "mini"), ms = mk("b", "ms", "0");
+    root.appendChild(mk("span", "mn", "No." + pad2(p.id)));
+    root.appendChild(mk("span", "ml", "Lv." + p.lv));
+    root.appendChild(ms);
+    (p.id <= BR_CPU / 2 ? L : R).appendChild(root);
+    p.dom = {root, ms};
+  });
+}
+// CPUの打鍵を、時刻 t（ミリ秒）まで進める
+function brSim(t){
+  for (const p of br.players) {
+    if (p.me || !p.alive) continue;
+    while (p.next <= t) {
+      if (Math.random() < p.mr) p.miss++;
+      else { p.score += CHAR_SCORE; p.at = p.next; p.wl--; }
+      let d = 1000 / p.kps * (0.7 + Math.random() * 0.6);
+      if (p.wl <= 0) { d += p.pause; p.wl = 3 + Math.floor(Math.random() * 7); }
+      p.next += d;
+    }
+  }
+}
+function brTick(){
+  if (!br || br.done || state !== "brplay") return;
+  const now = performance.now() - br.t0;
+  while (!br.done && now >= br.elimAt) {
+    brSim(br.elimAt);
+    brEliminate();
+    br.elimAt += BR_INTERVAL * 1000;
+  }
+  if (br.done) return;
+  brSim(now);
+  brRender();
+}
+// スコア最下位を脱落させる
+function brEliminate(){
+  const alive = br.players.filter(p => p.alive);
+  if (alive.length <= 1) return;
+  const sorted = alive.slice().sort(brCmp);
+  const loser = sorted[sorted.length - 1];
+  loser.alive = false; loser.rank = alive.length;
+  br.log = brLabel(loser) + " が脱落（第" + loser.rank + "位）";
+  if (loser.me) {
+    $("brDead").hidden = false;
+    el.br.classList.add("medead");
+    setHints(hintFor("brplay"));
+  }
+  if (alive.length === 2) {
+    sorted[0].rank = 1;
+    br.done = true;
+    brFinish();
+  }
+}
+// 画面の更新（順位・枠の色・脱落の表示）
+function brRender(){
+  if (!br) return;
+  const now = performance.now() - br.t0;
+  const ps = br.players, alive = ps.filter(p => p.alive), sorted = alive.slice().sort(brCmp);
+  const hi = alive.length > 5;                                   // 残り5人以下になったら、赤・黄の枠は出さない
+  const top = hi ? sorted.slice(0, 3) : [], low = hi ? sorted.slice(-3) : [];
+  ps.forEach(p => {
+    const cls = !p.alive ? "dead" : top.includes(p) ? "top" : low.includes(p) ? "low" : "";
+    if (p.me) {
+      const root = $("brMe");
+      root.classList.toggle("top", cls === "top");
+      root.classList.toggle("low", cls === "low");
+    } else {
+      p.dom.root.className = "mini" + (cls ? " " + cls : "");
+      const t = p.alive ? String(p.score) : p.rank + "位";
+      if (p.dom.ms.textContent !== t) p.dom.ms.textContent = t;
+    }
+  });
+  const m = ps[0];
+  const myRank = m.alive ? sorted.indexOf(m) + 1 : m.rank;
+  $("brMeTag").textContent = m.score + " 点";
+  $("brMiss").textContent = m.miss;
+  $("brMeRank").textContent = m.alive ? "現在 " + myRank + "位 ／ " + alive.length + "人中" : "最終 " + m.rank + "位 ／ " + BR_N + "人中";
+  $("brAlive").textContent = alive.length;
+  $("brRankHud").textContent = myRank + "位";
+  const remain = Math.max(0, br.elimAt - now);
+  $("brNext").textContent = Math.ceil(remain / 1000);
+  $("brBar").style.transform = "scaleX(" + Math.min(1, remain / (BR_INTERVAL * 1000)) + ")";
+  const lowT = remain <= 3000;
+  $("brhud").classList.toggle("low", lowT);
+  $("brBarWrap").classList.toggle("low", lowT);
+  if (!m.alive) $("brDeadSub").textContent = "第" + m.rank + "位 ／ " + BR_N + "人中\n最終スコア " + m.score + "点\n最後まで観戦します（残り " + alive.length + "人）";
+  $("brMeNote").textContent = br.log;
+}
+// 自分のタイピング（1文字ごとに得点）
+function brKey(e){
+  if (e.repeat || !br || br.done) return;
+  const m = br.players[0];
+  if (!m.alive) return;                                         // 脱落したら入力できない（観戦のみ）
+  const k = e.key.toLowerCase();
+  if (k.length !== 1) return;
+  e.preventDefault();
+  if (brT.press(k)) {
+    sfx.type();
+    m.score += CHAR_SCORE;
+    m.at = performance.now() - br.t0;
+    if (brT.done) setWord(brT, BE);
+    else BE.romaji.innerHTML = brT.html();
+  } else {
+    sfx.miss();
+    m.miss++;
+    flash("brMe", "miss");
+  }
+  brRender();
+}
+// 最終結果（21人全員のランキング）
+function brFinish(){
+  stopTimers();
+  const ps = br.players.slice().sort((a, b) => a.rank - b.rank);
+  const m = br.players[0], rank = m.rank;
+  const v = $("brVerdict");
+  v.textContent = rank === 1 ? "VICTORY" : "第" + rank + "位";
+  v.className = "verdict " + (rank === 1 ? "win" : rank <= 5 ? "draw" : "lose");
+  $("brSub").textContent = BR_N + "人中 " + rank + "位 ／ 最終スコア " + m.score + "点 ／ ミス " + m.miss;
+  const box = $("brList");
+  box.textContent = "";
+  ps.forEach(p => {
+    const row = mk("div", "brrow" + (p.me ? " me" : ""));
+    row.appendChild(mk("span", "rk", p.rank + "位"));
+    row.appendChild(mk("span", "nm", brFullName(p)));
+    row.appendChild(mk("span", "sc", p.score + "点"));
+    box.appendChild(row);
+  });
+  show("brend");
+  box.scrollTop = 0;
+  grantXp("xpR", (BR_XP_BASE - rank) * BR_XP_UNIT, "(" + BR_XP_BASE + "−" + rank + ")×" + BR_XP_UNIT);   // XP = (23 − 最終順位) × 100
+}
+
+/* =========================================================
    オンライン対戦
    ルーム情報は Firebase Realtime Database（下の <script type="module">）で共有します。
    自分の「打った数・ミスの数」だけを送り合い、点数と体力は両方の画面で同じ式で計算します。
@@ -2299,6 +2670,15 @@ document.addEventListener("keydown", e=>{
   const retryOk = () => { const b = $("cRetryBtn"); return !b.hidden && !b.disabled; };
 
   if (e.key === "Escape") {
+    // バトルロイヤル
+    if (state === "brplay") {
+      // 自分が脱落したあとは、最後まで観戦するのでEscは使えない
+      if (br && !br.done && br.players[0].alive) { sfx.click(); goBrSetup(); }
+      return;
+    }
+    if (state === "brsetup") { sfx.click(); toMenu(); return; }
+    if (state === "brcount" || state === "brend") { sfx.click(); goBrSetup(); return; }
+
     if (state !== "menu") sfx.click();
     if (state === "ufsetup") show("edetail");
     else if (state === "ufbreak" || state === "ufend") goUniteSetup();
@@ -2316,6 +2696,12 @@ document.addEventListener("keydown", e=>{
     else if (state === "ccount" || state === "cplaying" || state === "cresult") toCpuSetup();
     return;
   }
+  if (state === "brsetup" || state === "brend") {
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); sfx.click(); startBR(); }
+    return;
+  }
+  if (state === "brcount") return;
+  if (state === "brplay") { brKey(e); return; }
   if (state === "edetail") {
     if (e.key === "Enter" && !e.repeat) { e.preventDefault(); sfx.click(); challengeEvent(); }
     return;
@@ -2409,6 +2795,13 @@ document.querySelectorAll(".ofmt").forEach(b => b.onclick = () => {
   window.TWNet.setFmt(roomCode, b.dataset.ofmt).catch(e => notify(netError(e)));
 });
 
+// バトルロイヤル
+$("goBr").onclick = goBrSetup;
+$("brStart").onclick = startBR;
+$("brBack").onclick = toMenu;
+$("brRetry").onclick = startBR;
+$("brSetupBtn").onclick = goBrSetup;
+
 // イベント・ストーリー・ユナイトフェス
 $("goEvents").onclick = goEvents;
 $("evBack").onclick = toMenu;
@@ -2425,6 +2818,8 @@ $("ufeSetup").onclick = goUniteSetup;
 
 resetStats();
 renderSetup();
+buildBrChips();
+renderBrSetup();
 renderAcct();
 renderLvBox();
 show("menu");
@@ -2522,13 +2917,20 @@ if (!configured) {
     configured: true,
 
     // XPを加算して、加算後の合計XPを返す
+    // Firebaseのルールは「1回の書き込みで+1000まで」なので、大きいXPは1000ずつに分けて書き込みます
     async addXp(gain){
       const u = auth.currentUser;
       if (!u || u.isAnonymous) return null;
       const r = ref(getDb(), "users/" + u.uid + "/xp");
-      const res = await timeout(runTransaction(r, cur => (Number(cur) || 0) + gain), 15000);
-      if (!res.committed) throw { code: "xp/not-committed" };
-      return Number(res.snapshot.val()) || 0;
+      let total = null, remain = Math.floor(gain);
+      while (remain > 0) {
+        const chunk = Math.min(1000, remain);
+        const res = await timeout(runTransaction(r, cur => (Number(cur) || 0) + chunk), 15000);
+        if (!res.committed) throw { code: "xp/not-committed" };
+        total = Number(res.snapshot.val()) || 0;
+        remain -= chunk;
+      }
+      return total;
     },
 
     async createRoom(name){
