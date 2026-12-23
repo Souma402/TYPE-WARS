@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TYPE-WARS v1.4.3</title>
+<title>TYPE-WARS v1.5.0</title>
 <script>
 // ★★★ Firebaseの設定（ここだけ書き換えてください）★★★
 window.TW_FIREBASE_CONFIG = {
@@ -917,6 +917,62 @@ const FMT = {
   battle:{name:"バトル形式", time:BATTLE_TIME}
 };
 
+// ===== 効果音の設定 =====
+const SFX_ON  = true;   // false にすると、効果音が全部消えます
+const SFX_VOL = 0.5;    // 音量（0〜1）。大きすぎるときは 0.3 くらいに
+
+// ===== 効果音（音ファイルは使わず、ブラウザの機能で作っています）=====
+const sfx = (() => {
+  let ctx = null;
+  const last = {};
+  function ac(){
+    if (!SFX_ON) return null;
+    try {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx;
+    } catch (e) { return null; }
+  }
+  // 短い音を1つ鳴らす（type：波形 / f0→f1：音の高さの変化 / dur：長さ（秒） / vol：大きさ）
+  function tone(type, f0, f1, dur, vol){
+    const c = ac(); if (!c) return;
+    try {
+      const t = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t);
+      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol * SFX_VOL, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  // 同じ音が一瞬で重なって鳴らないようにする
+  function gate(name, ms){
+    const n = performance.now();
+    if (last[name] && n - last[name] < ms) return false;
+    last[name] = n; return true;
+  }
+  return {
+    unlock: ac,                                                                      // 最初のクリック・キー入力で音を使えるようにする
+    click(){ if (gate("click", 70)) tone("triangle", 720, 480, 0.07, 0.16); },       // ボタン：ポッ
+    type(){ const f = 880 + Math.random() * 120; tone("sine", f, f, 0.035, 0.09); }, // 正しいタイプ：カチッ
+    miss(){ tone("triangle", 200, 130, 0.1, 0.14); }                                  // ミス：ブッ
+  };
+})();
+["pointerdown","keydown","touchstart"].forEach(t => document.addEventListener(t, sfx.unlock, {passive:true}));
+// ボタンを押したとき（マウス・タッチ）に鳴らす。押せないボタンでは鳴りません
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("button");
+  if (b && !b.disabled) sfx.click();
+}, true);
+
 // ===== ストーリーモードの設定 =====
 const STORY_DAILY = 3;       // 各ステージの1日の挑戦回数
 const STORY_XP_MUL = 2;      // ストーリーモードの獲得XP倍率
@@ -1002,7 +1058,7 @@ const EVENTS = [
 // ・バトル形式（勝利）：XP = 150 − ミス×2
 // ・バトル形式（敗北・引き分け）：XP = 与えたダメージ − ミス×2
 // ・ストーリーモード：XP = （スコア − ミス×2）× STORY_XP_MUL
-// ・ユナイトフェス：相手チームを全員倒すと UF_XP
+// ・ユナイトフェス：XP = 倒した人数 × UF_XP_PER ＋（クリアしたら）UF_XP_CLEAR
 const MAX_LV = 100;             // 最大レベル
 const XP_MISS = 2;              // ミス1回あたりのXP減点
 const XP_WIN_BASE = 150;        // バトル形式で勝ったときの基本XP
@@ -1666,10 +1722,12 @@ function attackKey(e){
   if (k.length !== 1) return;
   e.preventDefault();
   if (me.press(k)) {
+    sfx.type();                          // 正しく打てた：カチッ
     hit++; score += CHAR_SCORE;          // 1文字ごとに得点
     if (me.done) setWord(me, AE);
     else AE.romaji.innerHTML = me.html();
   } else {
+    sfx.miss();                          // ミス：ブッ
     miss++;
     el.stage.classList.remove("miss"); void el.stage.offsetWidth; el.stage.classList.add("miss");
   }
@@ -1769,6 +1827,7 @@ function duelKey(e){
   e.preventDefault();
   const online = (mode === "online");
   if (pT.press(k)) {
+    sfx.type();                          // 正しく打てた：カチッ
     P.hit++;
     if (!online) {
       P.score += CHAR_SCORE;
@@ -1776,6 +1835,7 @@ function duelKey(e){
     }
     if (pT.done) setWord(pT, PE);
   } else {
+    sfx.miss();                          // ミス：ブッ
     P.miss++;
     flash("pSide", "miss");
     if (!online && gfmt === "battle") P.hp = Math.max(0, P.hp - MISS_DAMAGE);
@@ -2228,15 +2288,18 @@ $("authModal").addEventListener("mousedown", e => { if (e.target === $("authModa
 document.addEventListener("keydown", e=>{
   // ログイン画面を開いている間は、ゲームのキー操作を止める
   if (authOpen) {
-    if (e.key === "Escape" && !e.isComposing) closeAuth();
+    if (e.key === "Escape" && !e.isComposing) { sfx.click(); closeAuth(); }
     return;
   }
   if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
   const online = (mode === "online");
   const story = (mode === "story");
   const uni = (mode === "uf");
+  // 結果画面の「もう一度」ボタンが押せる状態か（効果音を鳴らすかの判定に使う）
+  const retryOk = () => { const b = $("cRetryBtn"); return !b.hidden && !b.disabled; };
 
   if (e.key === "Escape") {
+    if (state !== "menu") sfx.click();
     if (state === "ufsetup") show("edetail");
     else if (state === "ufbreak" || state === "ufend") goUniteSetup();
     else if (uni && (state === "ccount" || state === "cplaying")) goUniteSetup();
@@ -2254,42 +2317,47 @@ document.addEventListener("keydown", e=>{
     return;
   }
   if (state === "edetail") {
-    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); challengeEvent(); }
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); sfx.click(); challengeEvent(); }
     return;
   }
   if (state === "ufsetup") {
-    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startUF(ufN); }
-    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setUfN(ufN === 3 ? 5 : 3); }
-    else if (e.key === "3" || e.key === "5") setUfN(Number(e.key));
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); sfx.click(); startUF(ufN); }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); sfx.click(); setUfN(ufN === 3 ? 5 : 3); }
+    else if (e.key === "3" || e.key === "5") { sfx.click(); setUfN(Number(e.key)); }
     return;
   }
   if (state === "ufbreak") {
-    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); ufStartMatch(); }
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); sfx.click(); ufStartMatch(); }
     return;
   }
   if (state === "ufend") {
-    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startUF(ufN); }
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); sfx.click(); startUF(ufN); }
     return;
   }
   if (state === "elist" || state === "sselect") return;
   if (state === "ojoin") return;   // コード入力中はゲームのキー操作をしない
   if (state === "ready" || state === "result") {
-    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startCountdown(); }
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); sfx.click(); startCountdown(); }
     return;
   }
   if (state === "cready") {
-    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); startCpuCountdown(); }
-    else if (/^[1-5]$/.test(e.key)) setLevel(Number(e.key));
-    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setFmt(fmt === "score" ? "battle" : "score"); }
+    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); sfx.click(); startCpuCountdown(); }
+    else if (/^[1-5]$/.test(e.key)) { sfx.click(); setLevel(Number(e.key)); }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); sfx.click(); setFmt(fmt === "score" ? "battle" : "score"); }
     return;
   }
   if (state === "olobby") {
-    if (e.key === "Enter" && !e.repeat) { e.preventDefault(); hostStart(); }
+    if (e.key === "Enter" && !e.repeat) {
+      e.preventDefault();
+      if (!$("lStart").hidden && !$("lStart").disabled) sfx.click();
+      hostStart();
+    }
     return;
   }
   if (state === "cresult") {
     if (e.key === "Enter" && !e.repeat) {
       e.preventDefault();
+      if (retryOk()) sfx.click();
       if (online) hostStart();
       else if (story) startStory(curStage.id);
       else startCpuCountdown();
