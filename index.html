@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TYPE-WARS v1.6.1</title>
+<title>TYPE-WARS v1.6.2</title>
 <script>
 // ★★★ Firebaseの設定（ここだけ書き換えてください）★★★
 window.TW_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBBMVCRqCP-18qeROxWFrU-hDyCLm4r6CM",
-  authDomain: "type-wars-b4235.firebaseapp.com",
-  databaseURL: "https://type-wars-b4235-default-rtdb.asia-southeast1.firebasedatabase.app/",
-  projectId: "type-wars-b4235",
-  storageBucket: "type-wars-b4235.firebasestorage.app",
-  messagingSenderId: "1074453253752",
-  appId: "1:1074453253752:web:45e6fae0635d68079fa78d"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "YOUR_DATABASE_URL",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
 };
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,7 +59,7 @@ body{
 .btn.gold{background:var(--acc3)}
 .btn.gold:hover{box-shadow:0 8px 24px rgba(232,196,106,.28)}
 .btn.small{padding:.5em 1.1em; font-size:clamp(.75rem,1.6vh,.9rem)}
-.btn:focus-visible,.slab:focus-visible,.chip:focus-visible,.fmt:focus-visible,.acct-btn:focus-visible,.tab:focus-visible,.evcard:focus-visible,.sttile:focus-visible{outline:2px solid var(--acc); outline-offset:4px}
+.btn:focus-visible,.slab:focus-visible,.chip:focus-visible,.fmt:focus-visible,.acct-btn:focus-visible,.tab:focus-visible,.evcard:focus-visible,.sttile:focus-visible,.brskip:focus-visible{outline:2px solid var(--acc); outline-offset:4px}
 
 /* ---------- アカウント（メニュー右上） ---------- */
 .acct{
@@ -113,11 +113,18 @@ body{
 /* ---------- メニュー ---------- */
 #menu{max-width:1280px; justify-content:safe center; gap:clamp(18px,4.5vh,52px); overflow-y:auto}
 .logo{text-align:center}
+.logowrap{display:inline-block; text-align:right}
 .logo h1{
   margin:0; font-family:var(--disp); font-weight:800; line-height:1;
   font-size:clamp(2rem,min(7vw,10vh),4.4rem); letter-spacing:.06em;
+  display:block; transform:rotate(-3deg);
+  text-shadow:.04em .05em 0 var(--pink, #ff5fa2);
 }
 .logo h1 i{font-style:normal; color:var(--acc)}
+.ver{
+  display:block; margin-top:.6em; font-family:var(--disp); font-weight:600;
+  font-size:clamp(.68rem,1.5vh,.85rem); letter-spacing:.1em; color:var(--dim);
+}
 .logo p{margin:clamp(10px,2vh,20px) 0 0; color:var(--dim); font-size:clamp(.85rem,1.8vh,1.05rem); letter-spacing:.12em}
 .slabs{display:grid; grid-template-columns:repeat(5,1fr); gap:clamp(10px,1.4vw,20px)}
 .slab{
@@ -387,12 +394,10 @@ body{
   padding:0 clamp(6px,.8vw,12px); border-radius:9px; border:2px solid var(--line); background:rgba(255,255,255,.035);
   font-size:clamp(.55rem,1.5vh,.82rem); font-weight:800; line-height:1; white-space:nowrap;
 }
-.mini .ml{color:var(--dim); font-weight:700}
 .mini .ms{margin-left:auto; font-family:var(--disp); font-weight:600; font-variant-numeric:tabular-nums}
 .mini.top{border-color:var(--acc3); background:rgba(232,196,106,.1)}
 .mini.low{border-color:var(--ng); background:rgba(255,90,90,.1)}
 .mini.dead{border-color:#ff6b6b; background:#b3202c; color:#fff}
-.mini.dead .ml{color:rgba(255,255,255,.78)}
 .brme{position:relative}
 .brme.top{border-color:var(--acc3); box-shadow:inset 0 0 0 2px var(--acc3)}
 .brme.low{border-color:var(--ng); box-shadow:inset 0 0 0 2px var(--ng)}
@@ -407,6 +412,13 @@ body{
 }
 .brdead .bdt{font-family:var(--disp); font-weight:800; font-size:clamp(2.2rem,min(8vw,12vh),5rem); line-height:1}
 .brdead .bds{font-weight:800; font-size:clamp(.9rem,2.2vh,1.3rem); line-height:1.8; white-space:pre-line}
+.brskip{
+  position:absolute; right:clamp(10px,1.4vw,18px); bottom:clamp(10px,1.4vh,18px);
+  font:inherit; font-weight:800; font-size:clamp(.72rem,1.6vh,.88rem); color:#fff; cursor:pointer;
+  padding:.5em 1.2em; border-radius:99px; border:1px solid rgba(255,255,255,.65); background:rgba(0,0,0,.28);
+  transition:background .15s;
+}
+.brskip:hover{background:rgba(0,0,0,.5)}
 .brlist{
   width:min(100%,560px); max-height:min(36vh,340px); overflow-y:auto; display:flex; flex-direction:column; gap:4px;
   text-align:left; padding:8px; border:1px solid var(--line); border-radius:14px; background:rgba(0,0,0,.15);
@@ -465,7 +477,10 @@ body{
     <button class="acct-btn" id="acctBtn" type="button">新規登録・ログイン</button>
   </div>
   <header class="logo">
-    <h1>TYPE<i>-</i>WARS</h1>
+    <div class="logowrap">
+      <h1>TYPE<i>-</i>WARS</h1>
+      <span class="ver">Ver.1.6.2</span>
+    </div>
     <p>タイピングで勝負しよう</p>
   </header>
   <div class="lvbox" id="lvbox">
@@ -701,9 +716,9 @@ body{
       <div class="title">バトルロイヤル</div>
       <div class="lead pre" id="brDesc"></div>
       <div class="group">
-        <div class="lead">CPUのレベルの範囲（CPU20人が、この範囲からランダムに決まります）</div>
-        <div class="rngrow"><span class="rnglab">最小</span><div class="chips" id="brMinChips"></div></div>
-        <div class="rngrow"><span class="rnglab">最大</span><div class="chips" id="brMaxChips"></div></div>
+        <div class="lead">CPUの速さの範囲（CPU20人の速さが、この範囲の中でバラバラに決まります）</div>
+        <div class="rngrow"><span class="rnglab">最低</span><div class="chips" id="brMinChips"></div></div>
+        <div class="rngrow"><span class="rnglab">最高</span><div class="chips" id="brMaxChips"></div></div>
         <div class="lvinfo" id="brInfo"></div>
       </div>
       <div class="btns">
@@ -747,6 +762,7 @@ body{
       <div class="brdead" id="brDead" hidden>
         <div class="bdt">脱落</div>
         <div class="bds" id="brDeadSub"></div>
+        <button class="brskip" id="brSkip" type="button">リザルトへ</button>
       </div>
     </div>
     <div class="brcol" id="brR"></div>
@@ -1029,7 +1045,7 @@ const BATTLE_TIME = 90;         // バトル形式の制限時間（秒）
 const CHAR_DAMAGE = 1;          // バトル形式：正しく1文字打つごとに相手に与えるダメージ
 const MISS_DAMAGE = 2;          // バトル形式：ミスしたときに自分が受けるダメージ
 // CPUのレベル：kps=1秒あたりの打鍵数 / miss=ミス率 / pause=単語の切れ目の間（ミリ秒）
-// ※ レベル6などを足すと、バトルロイヤルの「CPUのレベルの範囲」のボタンも自動で増えます
+// ※ レベル6などを足すと、バトルロイヤルの「CPUの速さの範囲」のボタンも自動で増えます
 const LV = {
   1:{name:"初心者",   kps:1.8, miss:0.14,  pause:700},
   2:{name:"やさしい", kps:2.8, miss:0.09,  pause:500},
@@ -1049,7 +1065,7 @@ const BR_N = 21, BR_CPU = 20;
 const BR_INTERVAL = 10;         // 何秒ごとにスコア最下位が脱落するか（動作確認のときは 3 などにすると早く終わります）
 const BR_XP_BASE = 23;          // 獲得XP ＝ (BR_XP_BASE − 最終順位) × BR_XP_UNIT
 const BR_XP_UNIT = 100;
-const BR_LV_MIN = 1, BR_LV_MAX = 5;   // CPUレベルの範囲の初期値（画面でも変えられます）
+const BR_LV_MIN = 1, BR_LV_MAX = 5;   // CPUの速さの範囲の初期値（画面でも変えられます）。CPUの速さは、この2つのレベルの速さの間でバラバラに決まります
 let brMin = LV_KEYS.includes(Number(safeGet("tw-brmin"))) ? Number(safeGet("tw-brmin")) : BR_LV_MIN;
 let brMax = LV_KEYS.includes(Number(safeGet("tw-brmax"))) ? Number(safeGet("tw-brmax")) : BR_LV_MAX;
 if (brMin > brMax) brMax = brMin;
@@ -1391,7 +1407,7 @@ const UFHINTS = {
   cplaying: "Esc：あきらめる（XPは貰えません）"
 };
 function hintFor(s){
-  if (s === "brplay" && br && !br.players[0].alive) return "脱落しました。最後まで観戦します（Escは使えません）";
+  if (s === "brplay" && br && !br.players[0].alive) return "脱落しました。最後まで観戦します（右下の「リザルトへ」で、すぐにランキングを見られます）";
   if (mode === "online" && ONHINTS[s] !== undefined) return ONHINTS[s];
   if (mode === "story" && STORYHINTS[s] !== undefined) return STORYHINTS[s];
   if (mode === "uf" && UFHINTS[s] !== undefined) return UFHINTS[s];
@@ -2096,13 +2112,14 @@ function endCpu(){
 /* =========================================================
    バトルロイヤル（21人：あなた＋CPU20人 ／ スコアアタック形式）
    BR_INTERVAL秒ごとにスコア最下位が脱落し、最後の1人になるまで続きます
+   CPUの速さは、選んだ「最低レベルの速さ」〜「最高レベルの速さ」の間で、1人ずつバラバラに決まります
    ========================================================= */
 const brT = new Typer();
 const pad2 = n => String(n).padStart(2, "0");
 // 順位の比べ方：スコアが多い → 同点なら先にその点数に届いた方 → それも同じならランダム
 const brCmp = (a, b) => (b.score - a.score) || (a.at - b.at) || (a.tb - b.tb);
-const brLabel = p => p.me ? "あなた" : "No." + pad2(p.id) + "（Lv." + p.lv + "）";
-const brFullName = p => p.me ? "あなた（" + myName() + "）" : "CPU No." + pad2(p.id) + " Lv." + p.lv;
+const brLabel = p => p.me ? "あなた" : "No." + pad2(p.id);
+const brFullName = p => p.me ? "あなた（" + myName() + "）" : "CPU No." + pad2(p.id);
 
 function saveBr(){ safeSet("tw-brmin", brMin); safeSet("tw-brmax", brMax); }
 function setBrMin(n){ brMin = n; if (brMax < n) brMax = n; saveBr(); renderBrSetup(); }
@@ -2123,12 +2140,14 @@ function renderBrSetup(){
     BR_N + "人（あなた＋CPU " + BR_CPU + "人）のスコアアタック形式（1文字 = 1点）\n" +
     BR_INTERVAL + "秒ごとにスコア最下位が脱落し、最後の1人になるまで続きます\n" +
     "獲得XP ＝ (" + BR_XP_BASE + " − 最終順位) × " + BR_XP_UNIT + "（1位で" + num((BR_XP_BASE - 1) * BR_XP_UNIT) + "XP、" + BR_N + "位でも" + num((BR_XP_BASE - BR_N) * BR_XP_UNIT) + "XP）\n" +
-    "脱落しても最後まで観戦します（途中でEscを押してやめると、XPは貰えません）";
+    "脱落しても最後まで観戦します（脱落後は「リザルトへ」で、すぐにランキングを見られます）\n" +
+    "途中でEscを押してやめると、XPは貰えません";
   document.querySelectorAll("#brMinChips .chip").forEach(b => b.classList.toggle("on", Number(b.dataset.lv) === brMin));
   document.querySelectorAll("#brMaxChips .chip").forEach(b => b.classList.toggle("on", Number(b.dataset.lv) === brMax));
+  const a = LV[brMin], b = LV[brMax];
   $("brInfo").innerHTML = brMin === brMax
-    ? "CPU " + BR_CPU + "人は、全員 <b>Lv." + brMin + " " + LV[brMin].name + "</b>"
-    : "CPU " + BR_CPU + "人は、<b>Lv." + brMin + " " + LV[brMin].name + "</b> 〜 <b>Lv." + brMax + " " + LV[brMax].name + "</b> の範囲でランダムに決まります";
+    ? "CPU " + BR_CPU + "人は、全員 <b>Lv." + brMin + "</b> と同じ速さ（約" + a.kps + "打/秒）"
+    : "CPU " + BR_CPU + "人の速さは、<b>約" + a.kps + "打/秒（Lv." + brMin + "）</b> 〜 <b>約" + b.kps + "打/秒（Lv." + brMax + "）</b> の間で、1人ずつバラバラに決まります";
 }
 function goBrSetup(){ stopTimers(); br = null; mode = "br"; renderBrSetup(); show("brsetup"); }
 
@@ -2143,14 +2162,14 @@ function startBR(){
   }, 1000);
 }
 function beginBR(){
-  const pool = LV_KEYS.filter(k => k >= brMin && k <= brMax);
-  const ps = [{id:0, me:true, lv:0, score:0, miss:0, at:0, tb:Math.random(), alive:true, rank:0}];
+  const a = LV[brMin], b = LV[brMax];
+  const ps = [{id:0, me:true, score:0, miss:0, at:0, tb:Math.random(), alive:true, rank:0}];
   for (let i = 1; i <= BR_CPU; i++) {
-    const lv = pool[Math.floor(Math.random() * pool.length)], L = LV[lv];
+    // 最低レベルの速さ〜最高レベルの速さの間で、1人ずつランダムに決める（速い人ほどミスも少ない）
+    const t = Math.random(), mix = (x, y) => x + (y - x) * t;
     ps.push({
-      id:i, me:false, lv, score:0, miss:0, at:0, tb:Math.random(), alive:true, rank:0,
-      kps:L.kps * (0.85 + Math.random() * 0.3),    // 同じレベルでも、少しずつ速さが違います
-      mr:L.miss, pause:L.pause,
+      id:i, me:false, score:0, miss:0, at:0, tb:Math.random(), alive:true, rank:0,
+      kps:mix(a.kps, b.kps), mr:mix(a.miss, b.miss), pause:mix(a.pause, b.pause),
       next:300 + Math.random() * 700,              // 最初の1打を打つ時刻（ミリ秒）
       wl:3 + Math.floor(Math.random() * 7)         // いまの単語の残り文字数
     });
@@ -2173,7 +2192,6 @@ function buildMinis(){
     if (p.me) return;
     const root = mk("div", "mini"), ms = mk("b", "ms", "0");
     root.appendChild(mk("span", "mn", "No." + pad2(p.id)));
-    root.appendChild(mk("span", "ml", "Lv." + p.lv));
     root.appendChild(ms);
     (p.id <= BR_CPU / 2 ? L : R).appendChild(root);
     p.dom = {root, ms};
@@ -2221,6 +2239,16 @@ function brEliminate(){
     sorted[0].rank = 1;
     br.done = true;
     brFinish();
+  }
+}
+// 脱落したあとに「リザルトへ」を押したとき：残りの脱落を一気に進めて、すぐにランキングを表示する
+function brSkip(){
+  if (!br || br.done || state !== "brplay" || br.players[0].alive) return;
+  let guard = 0;
+  while (!br.done && guard++ < 60) {
+    brSim(br.elimAt);
+    brEliminate();
+    br.elimAt += BR_INTERVAL * 1000;
   }
 }
 // 画面の更新（順位・枠の色・脱落の表示）
@@ -2801,6 +2829,7 @@ $("brStart").onclick = startBR;
 $("brBack").onclick = toMenu;
 $("brRetry").onclick = startBR;
 $("brSetupBtn").onclick = goBrSetup;
+$("brSkip").onclick = brSkip;
 
 // イベント・ストーリー・ユナイトフェス
 $("goEvents").onclick = goEvents;
