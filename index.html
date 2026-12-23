@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TYPE-WARS v1.6.0</title>
+<title>TYPE-WARS v1.6.1</title>
 <script>
 // ★★★ Firebaseの設定（ここだけ書き換えてください）★★★
 window.TW_FIREBASE_CONFIG = {
@@ -477,16 +477,16 @@ body{
       <span class="t">スコアアタック</span><span class="d">60秒で最高スコアを狙う</span>
     </button>
     <button class="slab warm" id="goCpu" data-deco="VS">
-      <span class="t">CPU対戦</span><span class="d">レベルを選んでコンピューターと勝負</span>
+      <span class="t">CPU対戦</span><span class="d">各レベルのコンピューターと対戦</span>
     </button>
     <button class="slab cool" id="goOnline" data-deco="NET">
-      <span class="t">オンライン対戦</span><span class="d">ルームを作って友達と勝負</span>
+      <span class="t">オンライン対戦</span><span class="d">ルームを作って友達と対戦</span>
     </button>
     <button class="slab hot" id="goBr" data-deco="乱">
-      <span class="t">バトルロイヤル</span><span class="d">21人で生き残りをかけて勝負</span>
+      <span class="t">バトルロイヤル</span><span class="d">最後まで生き残れ</span>
     </button>
     <button class="slab gold" id="goEvents" data-deco="祭">
-      <span class="t">イベント</span><span class="d">期間限定のイベントに挑戦</span>
+      <span class="t">イベント</span><span class="d">開催中のイベントに挑戦</span>
     </button>
   </div>
 </section>
@@ -1174,8 +1174,8 @@ const EVENTS = [
     id: "unite",
     title: "ユナイトフェス",
     tag: "常時開催",
-    summary: "剣道の勝ち抜き戦！3 vs 3 または 5 vs 5 で、CPUチームを全員倒せ。倒した人数ぶんXPが貰える！",
-    desc: "剣道の「勝ち抜き戦」をモデルにしたチーム戦です。先鋒から大将まで順番に戦い、相手チームを全員倒せばクリアです。\nあなたのチームは全員あなた、相手チームは全員CPUです。",
+    summary: "3 vs 3 または 5 vs 5 で、CPUチームを全員倒せ。倒した人数分XPが貰える！",
+    desc: "勝ち抜き戦のチーム戦です。先鋒から大将まで順番に戦い、相手チームを全員倒せばクリアです。\nあなたのチームは全員あなた、相手チームは全員CPUです。",
     rules: [
       "「3 vs 3」「5 vs 5」から選べます",
       "相手CPUのレベルは、3 vs 3 では Lv.1 → Lv.3 → Lv.5、5 vs 5 では Lv.1 → Lv.2 → Lv.3 → Lv.4 → Lv.5 の順に強くなります",
